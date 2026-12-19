@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from db import Base
@@ -16,6 +16,9 @@ class MatchRow(Base):
     rounds: Mapped[int]
     p1_name: Mapped[str]
     p2_name: Mapped[str]
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
 
 
 class UserRow(Base):
