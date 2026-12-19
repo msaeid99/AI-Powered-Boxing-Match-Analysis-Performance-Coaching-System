@@ -1,5 +1,8 @@
 from typing import Literal
 from uuid import UUID
+from pydantic import EmailStr
+from models import UserRow
+from security import hash_password
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -64,4 +67,32 @@ def get_match(match_id: UUID, db: Session = Depends(get_db)):
     row = db.get(MatchRow, match_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Match not found")
+    return row
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=10, max_length=128)
+    role: Literal["coach", "judge", "athlete"]
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    email: EmailStr
+    role: str
+
+
+@app.post("/auth/register", response_model=UserOut, status_code=201)
+def register(data: UserCreate, db: Session = Depends(get_db)):
+    email = data.email.lower()
+    exists = db.scalar(select(UserRow).where(UserRow.email == email))
+    if exists:
+        raise HTTPException(status_code=409, detail="Email already registered")
+    row = UserRow(
+        email=email,
+        password_hash=hash_password(data.password),
+        role=data.role,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
     return row
