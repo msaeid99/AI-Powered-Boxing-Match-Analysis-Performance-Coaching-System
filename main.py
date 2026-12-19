@@ -2,7 +2,17 @@ from typing import Literal
 from uuid import UUID
 from pydantic import EmailStr
 from models import UserRow
-from security import hash_password
+
+import jwt
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import jwt
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -96,3 +106,42 @@ def register(data: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(row)
     return row
+bearer = HTTPBearer()
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+@app.post("/auth/login", response_model=TokenOut)
+def login(data: LoginIn, db: Session = Depends(get_db)):
+    user = db.scalar(select(UserRow).where(UserRow.email == data.email.lower()))
+    if user is None or not verify_password(data.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    return TokenOut(access_token=create_access_token(str(user.id), user.role))
+
+
+def get_current_user(
+    creds: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> UserRow:
+    try:
+        payload = decode_access_token(creds.credentials)
+        user_id = UUID(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    user = db.get(UserRow, user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user
+
+
+@app.get("/users/me", response_model=UserOut)
+def me(user: UserRow = Depends(get_current_user)):
+    return user
