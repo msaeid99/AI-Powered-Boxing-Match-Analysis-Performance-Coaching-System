@@ -1,8 +1,13 @@
 from typing import Literal
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from db import SessionLocal
+from models import MatchRow
 
 app = FastAPI()
 
@@ -16,10 +21,16 @@ class MatchCreate(BaseModel):
 
 
 class Match(MatchCreate):
+    model_config = ConfigDict(from_attributes=True)
     id: UUID
 
 
-matches: dict[UUID, Match] = {}
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 @app.get("/health")
@@ -28,19 +39,22 @@ def health():
 
 
 @app.post("/matches", response_model=Match, status_code=201)
-def create_match(data: MatchCreate):
-    match = Match(id=uuid4(), **data.model_dump())
-    matches[match.id] = match
-    return match
+def create_match(data: MatchCreate, db: Session = Depends(get_db)):
+    row = MatchRow(**data.model_dump())
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
 
 
 @app.get("/matches", response_model=list[Match])
-def list_matches():
-    return list(matches.values())
+def list_matches(db: Session = Depends(get_db)):
+    return db.scalars(select(MatchRow)).all()
 
 
 @app.get("/matches/{match_id}", response_model=Match)
-def get_match(match_id: UUID):
-    if match_id not in matches:
+def get_match(match_id: UUID, db: Session = Depends(get_db)):
+    row = db.get(MatchRow, match_id)
+    if row is None:
         raise HTTPException(status_code=404, detail="Match not found")
-    return matches[match_id]
+    return row
