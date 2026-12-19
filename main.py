@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -13,15 +13,17 @@ app = FastAPI()
 
 
 class MatchCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     title: str = Field(min_length=1, max_length=100)
     ruleset: Literal["iba_tcr_2026_04_15", "world_boxing_cr"]
     rounds: int = Field(ge=1, le=12)
-    p1_name: str = Field(min_length=1)
-    p2_name: str = Field(min_length=1)
+    p1_name: str = Field(min_length=1, max_length=100)
+    p2_name: str = Field(min_length=1, max_length=100)
 
 
 class Match(MatchCreate):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
     id: UUID
 
 
@@ -48,8 +50,13 @@ def create_match(data: MatchCreate, db: Session = Depends(get_db)):
 
 
 @app.get("/matches", response_model=list[Match])
-def list_matches(db: Session = Depends(get_db)):
-    return db.scalars(select(MatchRow)).all()
+def list_matches(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    stmt = select(MatchRow).order_by(MatchRow.id).offset(offset).limit(limit)
+    return db.scalars(stmt).all()
 
 
 @app.get("/matches/{match_id}", response_model=Match)
