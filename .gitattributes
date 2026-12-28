@@ -1,0 +1,4 @@
+# Keep line endings the same on Windows and Linux (removes the LF/CRLF warnings)
+* text=auto eol=lf
+*.png binary
+*.jpg binary

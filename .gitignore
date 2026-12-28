@@ -8,4 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets: never commit these (.env.example is the safe copy)
 .env
+.env.*
+!.env.example
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/

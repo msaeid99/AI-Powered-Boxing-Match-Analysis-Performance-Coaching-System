@@ -1,17 +1,15 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from dotenv import load_dotenv
 from pwdlib import PasswordHash
 
-load_dotenv()
-
-JWT_SECRET = os.environ["JWT_SECRET"]
-JWT_ALGORITHM = "HS256"
-ACCESS_TOKEN_MINUTES = 15
+from config import ACCESS_TOKEN_MINUTES, JWT_ALGORITHM, JWT_SECRET
 
 _hasher = PasswordHash.recommended()
+
+# Used when an email does not exist, so a login for an unknown email takes
+# about as long as a login for a known one (stops "which emails exist" probing).
+DUMMY_HASH = _hasher.hash("not-a-real-password")
 
 
 def hash_password(password: str) -> str:
@@ -34,4 +32,10 @@ def create_access_token(user_id: str, role: str) -> str:
 
 
 def decode_access_token(token: str) -> dict:
-    return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    # A token without "exp" or "sub" is rejected instead of being accepted forever.
+    return jwt.decode(
+        token,
+        JWT_SECRET,
+        algorithms=[JWT_ALGORITHM],
+        options={"require": ["exp", "sub"]},
+    )
