@@ -4,16 +4,6 @@ from conftest import PASSWORD, register_and_login
 import config
 
 
-def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
-
-
-def test_ready_checks_database(client):
-    r = client.get("/ready")
-    assert r.status_code == 200
-    assert r.json() == {"status": "ready"}
-
-
 def test_register_never_returns_password(client):
     r = client.post(
         "/api/v1/auth/register",

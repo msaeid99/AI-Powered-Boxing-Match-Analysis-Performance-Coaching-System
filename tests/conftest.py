@@ -4,6 +4,11 @@ import os
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["ALLOW_JUDGE_SIGNUP"] = "false"
+# Port 1 is never open: a test that forgets to fake these fails, not reaches Docker.
+os.environ["VALKEY_URL"] = "redis://localhost:1/0"
+os.environ["S3_ENDPOINT_URL"] = "http://localhost:1"
+os.environ["S3_ACCESS_KEY"] = "test"
+os.environ["S3_SECRET_KEY"] = "test"
 # Optional: run the same tests on a real PostgreSQL. Everything in that database
 # is erased, so its name must end in "_test".
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")

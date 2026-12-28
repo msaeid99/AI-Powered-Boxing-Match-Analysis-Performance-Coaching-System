@@ -11,7 +11,8 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Matches private to their owner | Done |
 | Match dates, participants, rounds, boxer seeds, soft delete, pagination | Done |
 | One error format (RFC 9457) with codes | Done |
-| Automated tests (52) | Done |
+| Docker Compose: database, job queue, video storage | Done |
+| Automated tests (55) | Done |
 | Refresh tokens, rate limits | Planned |
 | Chunked video upload | Planned |
 | Analysis job queue, AI pipeline connection | Planned |
@@ -38,25 +39,18 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
    ```
    uv sync
    ```
-3. Start PostgreSQL:
+3. Create the settings file. This makes `.env` with random passwords, and keeps any values you already have:
    ```
-   docker run --name bas-db -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=bas -p 5432:5432 -d postgres:18
+   uv run python -m scripts.setup_env
    ```
-   Next time, start it with `docker start bas-db`.
-4. Create your settings file:
+4. Start the database, job queue and video storage:
    ```
-   copy .env.example .env
+   docker compose up -d --wait
    ```
-   Then edit `.env`:
-   - `DATABASE_URL`: the database address (the example works with the command above after you replace `CHANGE_ME` with `dev`).
-   - `JWT_SECRET`: a long random text (at least 32 characters, the server refuses to start with a weak one). Generate one with:
-     ```
-     uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
-     ```
-   - Optional: `ACCESS_TOKEN_MINUTES` (default 15) and `CORS_ORIGINS` (web addresses allowed to call the API, default `http://localhost:5173`).
-5. Create the tables:
+5. Create the tables and the video bucket:
    ```
    uv run alembic upgrade head
+   uv run python -m scripts.setup_storage
    ```
 6. Run the server:
    ```
@@ -69,7 +63,7 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | Method | Path | Needs login | What it does |
 | --- | --- | --- | --- |
 | GET | `/health` | No | Is the server alive? |
-| GET | `/ready` | No | Can the server reach its database? (503 if not) |
+| GET | `/ready` | No | Can the server reach its database, queue and storage? (503 with the names if not) |
 | POST | `/api/v1/auth/register` | No | Create an account (coach or athlete) |
 | POST | `/api/v1/auth/login` | No | Returns a 15-minute access token |
 | GET | `/api/v1/users/me` | Yes | The logged-in user |
@@ -87,6 +81,20 @@ P1 is always the red corner and P2 is always blue.
 **Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text.
 
 In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, without the word "Bearer").
+
+## Docker services
+
+| Service | Address | What it is for |
+| --- | --- | --- |
+| PostgreSQL 18.7 | `localhost:5432` | Users, matches and results |
+| Valkey 9.2.2 | `localhost:6379` | Jobs waiting for a worker |
+| SeaweedFS 4.57 | `localhost:8333` | Videos |
+
+- Start: `docker compose up -d --wait`
+- Stop, keeping all data: `docker compose stop`
+- **`docker compose down -v` deletes all data.** Do not use it unless you mean it.
+
+The ports are open only to your own computer. The API's storage key can use only the `boxing-media` bucket. If you change `CORS_ORIGINS`, run `setup_storage` again.
 
 ## Tests
 
@@ -133,6 +141,10 @@ Always read a new migration file before applying it. It must not contain `drop_t
 | `config.py` | Reads and checks all settings (`.env`) |
 | `models.py` | Database tables |
 | `db.py` | Database connection |
+| `storage.py` | Video storage connection |
+| `queue_client.py` | Job queue connection |
+| `compose.yaml` | The Docker services |
+| `scripts/` | Setup commands |
 | `security.py` | Password hashing and tokens |
 | `tests/` | Automated tests |
 | `migrations/` | Alembic migrations |

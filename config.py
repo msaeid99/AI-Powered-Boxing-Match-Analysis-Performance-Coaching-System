@@ -11,7 +11,7 @@ def _required(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:
         raise RuntimeError(
-            f"Missing setting {name}. Copy .env.example to .env and fill it in."
+            f"Missing setting {name}. Run: uv run python -m scripts.setup_env"
         )
     return value
 
@@ -38,3 +38,10 @@ CORS_ORIGINS = [
 # Judges will be able to write official scores, so by default nobody can make
 # themselves a judge through the public sign-up form.
 ALLOW_JUDGE_SIGNUP = os.environ.get("ALLOW_JUDGE_SIGNUP", "false").lower() == "true"
+
+VALKEY_URL = _required("VALKEY_URL")
+
+S3_ENDPOINT_URL = _required("S3_ENDPOINT_URL")
+S3_ACCESS_KEY = _required("S3_ACCESS_KEY")
+S3_SECRET_KEY = _required("S3_SECRET_KEY")
+S3_BUCKET = "boxing-media"
