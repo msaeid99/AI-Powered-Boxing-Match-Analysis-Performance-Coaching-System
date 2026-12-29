@@ -15,10 +15,10 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Video upload in parts, with resume, and thumbnails | Done |
 | Job queue and worker: progress, cancel, retry, crash recovery | Done |
 | Analysis results | **Fake** (`stub-0.1.0`) until the AI stages are ready |
-| Automated tests (117) | Done |
+| Results, scoring on three levels, coach report, recalculation after edits | Done |
+| Automated tests (138) | Done |
 | Refresh tokens, rate limits | Planned |
 | Real AI stages | Planned |
-| Results and scoring endpoints | Planned |
 
 ## Tech
 
@@ -89,6 +89,15 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | GET | `/api/v1/jobs/{id}` | Yes | Status, stage and progress. Ask every 5 seconds |
 | POST | `/api/v1/jobs/{id}/cancel` | Yes | Stop a job |
 | POST | `/api/v1/jobs/{id}/retry` | Yes | Continue a failed job |
+| GET | `/api/v1/matches/{id}/results/summary` | Yes | Totals, rounds and scoring overview |
+| GET | `/api/v1/matches/{id}/results/events` | Yes | Punches and defenses, with filters and pages |
+| GET | `/api/v1/matches/{id}/results/analytics` | Yes | Statistics M01 to M25 |
+| GET | `/api/v1/matches/{id}/results/scoring` | Yes | AI suggestion, judges and official scores, separately |
+| GET | `/api/v1/matches/{id}/results/coaching-report?player_id=&lang=` | Yes | Coach report, `ar` or `en` |
+| GET | `/api/v1/matches/{id}/results/media` | Yes | Video links, valid 60 minutes |
+| PUT | `/api/v1/matches/{id}/rounds/{n}/judge-assessment` | Coach, judge | Your score for a round |
+| PUT | `/api/v1/matches/{id}/rounds/{n}/official-score` | Coach, judge | Copied from the official scorecard |
+| POST, DELETE | `/api/v1/matches/{id}/rounds/{n}/officiating-events` | Coach, judge | Referee decisions |
 
 P1 is always the red corner and P2 is always blue.
 
@@ -126,7 +135,7 @@ queued -> running -> succeeded
 queued, running, retry_scheduled -> canceled
 ```
 
-- **Only S0 is real, and only checks that the video can be read.** The other 15 stages are fake: they wait a second and save a file marked `"stub": true`. A job whose `pipeline_release` starts with `stub` has no real results.
+- **The results are fake.** Only S0 (can the video be read?) and S15 (check and save the results) are real. The punches are random and the rest is calculated from them, so that the apps can be built. Every results answer has `"is_placeholder": true`, and the apps must show that to the user.
 - Each finished stage is saved, so a retry continues after the last one.
 - If a worker dies, its job is noticed after 5 minutes without a sign of life, and continues.
 - A match can have only one active job.
@@ -134,9 +143,36 @@ queued, running, retry_scheduled -> canceled
 Try it with your newest uploaded match, with the server and worker running:
 ```
 uv run python -m scripts.analyze
+uv run python -m scripts.analyze --rounds 0:00-3:00,4:00-7:00
 ```
 
+### Results
+
+- Results are returned exactly as they were saved. The API never calculates them again.
+- **Editing rounds or referee decisions after the analysis** starts a short job that repeats only S10 to S15. Follow its `rerun_job_id`. The old results stay readable until it ends.
+- **Scores have three separate levels:** the AI suggestion (`AI_ASSIST_NOT_OFFICIAL`, only 10-9 or too close), judges and coaches, and the official scorecard. `derived_after_deductions` is calculated when asked and never saved.
+- `contracts.py` is the agreed format. S15 refuses results that do not fit, with `CONTRACT_VIOLATION`, and saves nothing.
+
+| Metric | Meaning | Metric | Meaning |
+| --- | --- | --- | --- |
+| M01 | Punches | M14 | Combinations |
+| M02 | Punches per minute | M15 | Average combination length |
+| M03 to M08 | Jab, cross, lead hook, rear hook, lead uppercut, rear uppercut | M16 | Share of single punches |
+| M09 | Share of lead hand | M17 | Share of time in guard |
+| M10 | Share aimed at the head | M18, M19 | Defensive actions, defensive response rate |
+| M11 | Share potentially landed | M20 | Guard recovery time (ms) |
+| M12 | Share blocked | M21 to M23 | Active time, distance moved, distance to opponent |
+| M13 | Share missed | M24, M25 | Misses forced on the opponent, last round against first |
+
 An AI team adds its stage in `worker/stages.py` with a function that takes `ctx` and returns a `dict`. `ctx.report(0.5)` saves the progress and stops the work if the user canceled, so call it often.
+
+## Every day
+
+With Docker Desktop open, this starts everything in one terminal: Docker services, database tables, storage, the server and one worker.
+```
+uv run python -m scripts.start
+```
+Run it again after every code update. It stops older workers first, because a worker keeps the code it started with.
 
 ## Docker services
 
@@ -194,6 +230,7 @@ Always read a new migration file before applying it. It must not contain `drop_t
 | `schemas.py` | Shape of the data going in and out |
 | `deps.py` | Database session and logged-in user |
 | `errors.py` | The error format |
+| `contracts.py` | The format of the results, shared with the AI teams |
 | `config.py` | Reads and checks all settings (`.env`) |
 | `models.py` | Database tables |
 | `db.py` | Database connection |

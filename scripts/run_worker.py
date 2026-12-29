@@ -1,19 +1,45 @@
 """Starts the worker and its clock (which rescues stuck jobs every minute).
 
     uv run python -m scripts.run_worker        (stop with Ctrl + C)
+
+Older workers of this project are stopped first. A worker keeps the code it
+started with, so an old one next to a new one would break the jobs they share.
 """
 
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-CELERY = [sys.executable, "-m", "celery", "-A", "worker.celery_app"]
+MODULE = "worker.celery_app"
+CELERY = [sys.executable, "-m", "celery", "-A", MODULE]
+
+STOP_ON_WINDOWS = (
+    "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' "
+    f"-and $_.CommandLine -like '*{MODULE}*' }} | ForEach-Object {{ $_.ProcessId; "
+    "Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+)
 
 
-def main() -> None:
+def stop_old_workers() -> None:
+    if os.name == "nt":
+        command = ["powershell", "-NoProfile", "-Command", STOP_ON_WINDOWS]
+    else:
+        command = ["pkill", "-e", "-f", f"python.* -A {MODULE}"]
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.stdout.strip():
+        print("Stopped an older worker.", flush=True)
+        time.sleep(3)  # let its window notice and close the rest
+    elif os.name == "nt" and done.returncode:
+        print("Could not look for older workers:", done.stderr.strip()[:300])
+
+
+def start_worker() -> list[subprocess.Popen]:
+    stop_old_workers()
     schedule = Path(tempfile.gettempdir()) / "bas-celerybeat-schedule"
-    programs = [
+    return [
         # "solo" does one job at a time, and is the pool that works on Windows.
         subprocess.Popen(
             [*CELERY, "worker", "-Q", "cpu,gpu", "--pool=solo", "--loglevel=INFO"]
@@ -22,12 +48,13 @@ def main() -> None:
             [*CELERY, "beat", "--loglevel=WARNING", "--schedule", str(schedule)]
         ),
     ]
+
+
+def run_until_stopped(programs: list[subprocess.Popen]) -> None:
+    """Waits for Ctrl + C, or until one of the programs ends. Then stops all."""
     try:
         while all(p.poll() is None for p in programs):
-            try:
-                programs[0].wait(timeout=1)
-            except subprocess.TimeoutExpired:
-                pass
+            time.sleep(1)
     except KeyboardInterrupt:
         print("Stopping...")
     finally:
@@ -42,4 +69,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_until_stopped(start_worker())

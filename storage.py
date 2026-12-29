@@ -145,3 +145,12 @@ def internal_link(key: str, seconds: int = 120) -> str:
         Params={"Bucket": config.S3_BUCKET, "Key": key},
         ExpiresIn=seconds,
     )
+
+
+def public_link(key: str, seconds: int) -> str:
+    """A link the user's browser or phone can open."""
+    return public_client.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": config.S3_BUCKET, "Key": key},
+        ExpiresIn=seconds,
+    )

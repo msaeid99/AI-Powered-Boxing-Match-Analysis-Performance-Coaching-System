@@ -5,7 +5,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import CORS_ORIGINS
 from errors import Problem, install_error_handlers
-from routers import auth, health, jobs, matches, uploads, videos
+from routers import (
+    auth,
+    health,
+    jobs,
+    matches,
+    results,
+    scoring,
+    uploads,
+    videos,
+)
 
 app = FastAPI(title="Boxing Analysis Backend")
 app.add_middleware(
@@ -23,6 +32,8 @@ for router in (
     uploads.router,
     videos.router,
     jobs.router,
+    results.router,
+    scoring.router,
 ):
     app.include_router(
         router, prefix="/api/v1", responses={422: {"model": Problem}}

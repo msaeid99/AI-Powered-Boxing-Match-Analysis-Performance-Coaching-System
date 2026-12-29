@@ -2,76 +2,14 @@ import uuid
 from datetime import timedelta
 
 import pytest
-from conftest import MATCH, register_and_login
+from conftest import register_and_login, start
 
-import config
-import db
-import storage
-from models import ArtifactRow, JobRow, VideoRow
+from models import ArtifactRow, JobRow
 from services import jobs
 from worker import dispatcher, stages, tasks
+from worker.errors import StageError
 
 API = "/api/v1"
-
-
-class FakeQueue:
-    """Collects the messages. work() plays the worker."""
-
-    def __init__(self):
-        self.messages, self.sent = [], []
-
-    def send(self, *message):
-        self.messages.append(message)
-        self.sent.append(message)
-
-    def one(self, message=None):
-        job_id, group, token, *_ = message or self.messages.pop(0)
-        tasks.run_group(str(job_id), group, str(token))
-
-    def work(self):
-        while self.messages:
-            self.one()
-
-
-@pytest.fixture()
-def queue(client, monkeypatch):
-    fake, files = FakeQueue(), {}
-    monkeypatch.setattr(dispatcher, "send", fake.send)
-    monkeypatch.setattr(db, "SessionLocal", client.new_session)
-    monkeypatch.setattr(config, "STUB_STAGE_SECONDS", 0)
-    monkeypatch.setattr(storage, "write", lambda key, data, _: files.update({key: data}))
-    monkeypatch.setattr(storage, "read", lambda key: files[key])
-    monkeypatch.setitem(stages.STAGES, "S0", lambda ctx: {"duration_ms": 60_000})
-    fake.files = files
-    return fake
-
-
-@pytest.fixture()
-def owner(client):
-    return register_and_login(client, "first@example.com")
-
-
-@pytest.fixture()
-def video(client, owner):
-    """A match that already has an uploaded video: (match_id, video_id)."""
-    match_id = client.post(f"{API}/matches", json=MATCH, headers=owner).json()["id"]
-    with client.new_session() as session:
-        row = VideoRow(
-            match_id=uuid.UUID(match_id), filename="v.mp4", content_type="video/mp4",
-            size_bytes=1, storage_key="v",
-        )  # fmt: skip
-        session.add(row)
-        session.commit()
-        return match_id, str(row.id)
-
-
-def start(client, headers, video, key=None, **changes):
-    match_id, video_id = video
-    return client.post(
-        f"{API}/matches/{match_id}/analysis-jobs",
-        json={"video_id": video_id, **changes},
-        headers={**headers, "Idempotency-Key": key or str(uuid.uuid4())},
-    )
 
 
 def get(client, headers, job_id):
@@ -134,7 +72,7 @@ def test_job_runs_to_the_end(client, owner, video, queue):
     assert [m[1] for m in queue.sent] == ["ingest", "analyze", "post"]
     assert len(queue.files) == 16
     fakes = [f for f in queue.files.values() if b'"stub": true' in f]
-    assert len(fakes) == 15  # every fake result says that it is fake
+    assert len(fakes) == 14  # all but S0 and S15 say that they are fake
 
     match = client.get(f"{API}/matches/{video[0]}", headers=owner).json()
     assert match["status"] == "analyzed"
@@ -222,7 +160,7 @@ def test_deleting_the_match_stops_the_job(client, owner, video, queue):
 def test_temporary_error_is_tried_again_from_the_same_stage(
     client, owner, video, queue, monkeypatch
 ):
-    error = stages.StageError("GPU_OOM", "Out of memory", temporary=True)
+    error = StageError("GPU_OOM", "Out of memory", temporary=True)
     ran = break_once(monkeypatch, "S6", error)
     s1 = []
     monkeypatch.setitem(stages.STAGES, "S1", lambda ctx: s1.append(1) or {})
@@ -240,7 +178,7 @@ def test_temporary_error_is_tried_again_from_the_same_stage(
 
 def test_gives_up_after_three_tries(client, owner, video, queue, monkeypatch):
     def always(ctx):
-        raise stages.StageError("GPU_OOM", "Out of memory", temporary=True)
+        raise StageError("GPU_OOM", "Out of memory", temporary=True)
 
     monkeypatch.setitem(stages.STAGES, "S1", always)
     job_id = start(client, owner, video).json()["id"]

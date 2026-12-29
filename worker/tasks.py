@@ -5,20 +5,23 @@ import json
 import logging
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
 from botocore.exceptions import BotoCoreError, ClientError
 from celery.exceptions import SoftTimeLimitExceeded
+from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 
 import db
 import storage
-from models import ArtifactRow, JobRow, VideoRow
+from models import ArtifactRow, JobRow, MatchRow, OfficiatingEventRow, VideoRow
 from repositories import jobs as repo
 from services import jobs, uploads
 from worker import dispatcher, stages
 from worker.celery_app import app
+from worker.errors import StageError
 
 logger = logging.getLogger("bas.worker")
 HEARTBEAT_SECONDS = 30
@@ -33,7 +36,7 @@ class JobTaken(Exception):
 
 
 def _mine(session, job_id: UUID, token: UUID) -> JobRow:
-    job = repo.lock(session, job_id)
+    job = repo.lock_job(session, job_id)
     if job is None or job.run_token != token:
         raise JobTaken
     return job
@@ -63,6 +66,41 @@ class Context:
             job.progress = max(job.progress, shown)
             job.heartbeat_at = jobs.now()
             session.commit()
+
+    @contextmanager
+    def my_job(self):
+        """A database session in which this worker surely owns the job."""
+        with db.SessionLocal() as session:
+            yield session, _mine(session, self.job_id, self.token)
+            session.commit()
+
+    def read_inputs(self) -> dict:
+        """What people entered: rounds and referee events. Also notes which edits
+        are included, so a later edit is noticed."""
+        with self.my_job() as (session, job):
+            match = session.get(MatchRow, job.match_id)
+            job.inputs_version = match.inputs_version
+            referee = session.scalars(
+                select(OfficiatingEventRow).where(
+                    OfficiatingEventRow.match_id == match.id
+                )
+            )
+            return {
+                "ruleset_id": match.ruleset_id,
+                "rounds": [
+                    {
+                        "round_number": r.round_number,
+                        "start_ms": r.start_ms,
+                        "end_ms": r.end_ms,
+                        "source": r.source,
+                    }
+                    for r in match.rounds
+                ],
+                "officiating_events": [
+                    {"round_number": e.round_number, "event_type": e.event_type}
+                    for e in referee
+                ],
+            }
 
     def output_of(self, stage: str) -> dict:
         """The saved result of an earlier stage."""
@@ -97,13 +135,15 @@ class Heartbeat(threading.Thread):
 def _take(job_id: UUID, token: UUID) -> Context | None:
     """Makes this worker the owner of the job, or returns None."""
     with db.SessionLocal() as session:
-        job = repo.lock(session, job_id)
+        job = repo.lock_job(session, job_id)
         if job is None or job.run_token != token or job.status not in repo.ACTIVE:
             logger.info("Job %s: old or repeated message, ignored", job_id)
             return None
         if job.cancel_requested:
-            jobs.transition(session, job, "canceled")
+            message = jobs.finish(session, job, "canceled")
             session.commit()
+            if message:
+                dispatcher.send(*message)
             return None
         if job.status != "running":
             jobs.transition(session, job, "running")
@@ -175,9 +215,9 @@ def _end(ctx: Context, change) -> None:
 
 def _next_step(session, job: JobRow):
     if job.cancel_requested:
-        return jobs.transition(session, job, "canceled")
+        return jobs.finish(session, job, "canceled")
     if len(repo.finished_stages(session, job.id)) == len(stages.STAGES):
-        return jobs.transition(session, job, "succeeded")
+        return jobs.finish(session, job, "succeeded")
     return jobs.wait_in_queue(session, job)
 
 
@@ -202,8 +242,8 @@ def run_group(job_id: str, group: str, token: str) -> None:
         except JobTaken:
             logger.info("Job %s was given to another worker", job_id)
         except JobCanceled:
-            _end(ctx, lambda s, job: jobs.transition(s, job, "canceled"))
-        except stages.StageError as exc:
+            _end(ctx, lambda s, job: jobs.finish(s, job, "canceled"))
+        except StageError as exc:
             fail(exc.code, exc.detail, exc.temporary)
         except SoftTimeLimitExceeded:
             fail("TIMEOUT", "The analysis took too long", True)

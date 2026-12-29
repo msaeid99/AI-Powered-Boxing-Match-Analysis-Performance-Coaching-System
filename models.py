@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    JSON,
     Index,
     Integer,
     String,
@@ -59,6 +60,8 @@ class MatchRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, server_default=func.now()
     )
+    # Goes up when something the analysis uses is edited: rounds, referee events.
+    inputs_version: Mapped[int] = mapped_column(default=0, server_default="0")
     # Soft delete: a date here means "deleted", but the row is still stored.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -217,6 +220,9 @@ class JobRow(Base):
             " 'succeeded', 'failed', 'canceled')",
             name="ck_processing_jobs_status",
         ),
+        CheckConstraint(
+            "kind IN ('full', 'post_rerun')", name="ck_processing_jobs_kind"
+        ),
         # The database itself refuses a second active job for the same match.
         Index(
             "uq_processing_jobs_one_active",
@@ -241,6 +247,17 @@ class JobRow(Base):
             "videos.id", name="fk_processing_jobs_video_id_videos", ondelete="CASCADE"
         )
     )
+    # "post_rerun" repeats only the last stages (S10 to S15) of another job, after
+    # the rounds or the referee events were edited.
+    kind: Mapped[str] = mapped_column(String(12), default="full", server_default="full")
+    source_job_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "processing_jobs.id",
+            name="fk_processing_jobs_source_job_id_processing_jobs",
+        )
+    )
+    # Which edits (matches.inputs_version) the results of this job include.
+    inputs_version: Mapped[int] = mapped_column(default=0, server_default="0")
     idempotency_key: Mapped[str] = mapped_column(String(100))
     pipeline_release: Mapped[str] = mapped_column(String(40))
     render_video: Mapped[bool]
@@ -283,4 +300,160 @@ class ArtifactRow(Base):
     sha256: Mapped[str] = mapped_column(String(64))
     schema_version: Mapped[str] = mapped_column(String(10))
     duration_ms: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+# ---------- Results, written only by the worker ----------
+
+
+def _of_job(table: str, **options):
+    return mapped_column(
+        ForeignKey(
+            "processing_jobs.id",
+            name=f"fk_{table}_job_id_processing_jobs",
+            ondelete="CASCADE",
+        ),
+        **options,
+    )
+
+
+class EventRow(Base):
+    """One punch or defense. "document" is returned exactly as it was saved; the
+    other columns are copies used for filtering."""
+
+    __tablename__ = "ai_events"
+    __table_args__ = (
+        Index("ix_ai_events_job_peak", "job_id", "peak_ms", "event_id"),
+    )
+
+    event_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    job_id: Mapped[uuid.UUID] = _of_job("ai_events")
+    event_type: Mapped[str] = mapped_column(String(10))
+    player_id: Mapped[str] = mapped_column(String(2))
+    round_number: Mapped[int | None]
+    peak_ms: Mapped[int]
+    punch_type: Mapped[str | None] = mapped_column(String(20))
+    outcome: Mapped[str | None] = mapped_column(String(20))
+    document: Mapped[dict] = mapped_column(JSON)
+
+
+class RoundAssessmentRow(Base):
+    """Level 1: the AI suggestion for one round."""
+
+    __tablename__ = "ai_round_assessments"
+    __table_args__ = (
+        CheckConstraint(
+            "disclaimer_code = 'AI_ASSIST_NOT_OFFICIAL'",
+            name="ck_ai_round_assessments_disclaimer",
+        ),
+    )
+
+    job_id: Mapped[uuid.UUID] = _of_job("ai_round_assessments", primary_key=True)
+    round_number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    disclaimer_code: Mapped[str] = mapped_column(String(30))
+    document: Mapped[dict] = mapped_column(JSON)
+
+
+class ResultRow(Base):
+    """The rest of the results of one job."""
+
+    __tablename__ = "job_results"
+
+    job_id: Mapped[uuid.UUID] = _of_job("job_results", primary_key=True)
+    combinations: Mapped[list] = mapped_column(JSON)
+    analytics: Mapped[dict] = mapped_column(JSON)
+    coach_reports: Mapped[list] = mapped_column(JSON)
+
+
+# ---------- Scores from people. The worker must never write here ----------
+
+TEN_AND_LESS = (
+    "(score_p1 = 10 AND score_p2 BETWEEN 7 AND 9)"
+    " OR (score_p2 = 10 AND score_p1 BETWEEN 7 AND 9)"
+)
+
+
+def _of_match(table: str):
+    return mapped_column(
+        ForeignKey(
+            "matches.id", name=f"fk_{table}_match_id_matches", ondelete="CASCADE"
+        )
+    )
+
+
+def _by_user(table: str, column: str):
+    return mapped_column(ForeignKey("users.id", name=f"fk_{table}_{column}_users"))
+
+
+class JudgeAssessmentRow(Base):
+    """Level 2: what a judge or coach thinks about a round."""
+
+    __tablename__ = "judge_assessments"
+    __table_args__ = (
+        UniqueConstraint(
+            "match_id", "round_number", "judge_user_id", name="uq_judge_assessments"
+        ),
+        CheckConstraint(TEN_AND_LESS, name="ck_judge_assessments_score"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = _of_match("judge_assessments")
+    round_number: Mapped[int]
+    judge_user_id: Mapped[uuid.UUID] = _by_user("judge_assessments", "judge_user_id")
+    score_p1: Mapped[int]
+    score_p2: Mapped[int]
+    notes: Mapped[str | None] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class OfficialScoreRow(Base):
+    """Level 3: copied by hand from the official scorecard."""
+
+    __tablename__ = "official_scores"
+    __table_args__ = (
+        UniqueConstraint(
+            "match_id", "round_number", "judge_label", name="uq_official_scores"
+        ),
+        CheckConstraint(TEN_AND_LESS, name="ck_official_scores_score"),
+        CheckConstraint(
+            "judge_label IN ('J1', 'J2', 'J3', 'J4', 'J5')",
+            name="ck_official_scores_label",
+        ),
+        CheckConstraint(
+            "source = 'official_scorecard'", name="ck_official_scores_source"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = _of_match("official_scores")
+    round_number: Mapped[int]
+    judge_label: Mapped[str] = mapped_column(String(2))
+    score_p1: Mapped[int]
+    score_p2: Mapped[int]
+    source: Mapped[str] = mapped_column(String(20), default="official_scorecard")
+    verified: Mapped[bool]
+    entered_by: Mapped[uuid.UUID] = _by_user("official_scores", "entered_by")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class OfficiatingEventRow(Base):
+    """Something the referee did: a warning, a knockdown, a point deduction."""
+
+    __tablename__ = "officiating_events"
+    __table_args__ = (
+        CheckConstraint(
+            "points_deducted BETWEEN 0 AND 2", name="ck_officiating_events_points"
+        ),
+        Index("ix_officiating_events_match", "match_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = _of_match("officiating_events")
+    round_number: Mapped[int]
+    event_type: Mapped[str] = mapped_column(String(20))
+    player_id: Mapped[str] = mapped_column(String(2))
+    time_ms: Mapped[int]
+    points_deducted: Mapped[int]
+    notes: Mapped[str | None] = mapped_column(String(1000))
+    entered_by: Mapped[uuid.UUID] = _by_user("officiating_events", "entered_by")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -74,7 +74,8 @@ def delete_match(db: Session, match_id: UUID, owner_id: UUID) -> None:
 
 def replace_rounds(
     db: Session, match_id: UUID, owner_id: UUID, data: RoundsIn
-) -> list[RoundRow]:
+) -> tuple[list[RoundRow], UUID | None]:
+    """Also returns the job that recalculates the results, if there is one."""
     row = get_match(db, match_id, owner_id, lock=True)
     if data.rounds[-1].round_number > row.rounds_planned:
         raise AppError(
@@ -85,8 +86,10 @@ def replace_rounds(
     row.rounds.clear()
     db.flush()  # remove the old rounds before adding the new ones
     row.rounds.extend(RoundRow(**r.model_dump(), source="manual") for r in data.rounds)
+    rerun_job_id, message = jobs.inputs_changed(db, row)
     db.commit()
-    return row.rounds
+    jobs.send_later(message)
+    return row.rounds, rerun_job_id
 
 
 def replace_seeds(

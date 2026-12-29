@@ -1,7 +1,9 @@
 """The 16 stages of the analysis.
 
-Only S0 looks at the real video, and only to check that it can be read. All other
-stages are FAKE: they wait a moment and save a small file marked "stub": true.
+Only S0 looks at the real video, and only to check that it can be read. S1 to S14
+are FAKE: they wait a moment and save a file marked "stub": true. S9 to S13 also
+make fake results in the real format (see stub_results.py). S15 is real: it checks
+the results and saves them.
 Each AI team replaces its own stage here by writing a function with the same shape:
 
     def my_stage(ctx) -> dict      # ctx.report(0.5) says "half done"
@@ -15,6 +17,8 @@ import imageio_ffmpeg
 
 import config
 import storage
+from worker import persist, stub_results
+from worker.errors import StageError
 
 GROUPS = {
     "ingest": ["S0"],
@@ -27,14 +31,6 @@ WEIGHTS = {
     "S6": 2.5, "S7": 2.5, "S8": 2.5, "S9": 2.5,
     "S10": 1.25, "S11": 1.25, "S12": 1.25, "S13": 1.25, "S14": 18, "S15": 5,
 }  # fmt: skip
-
-
-class StageError(Exception):
-    """A problem with a clear name. Only temporary ones are tried again."""
-
-    def __init__(self, code: str, detail: str, *, temporary: bool = False):
-        super().__init__(detail)
-        self.code, self.detail, self.temporary = code, detail, temporary
 
 
 def first_unfinished_group(finished: set[str]) -> str:
@@ -88,4 +84,17 @@ def fake(ctx) -> dict:
     return {"stub": True}
 
 
-STAGES = {name: fake for name in WEIGHTS} | {"S0": check_video}
+def fake_with(make):
+    """A fake stage that also produces fake results in the real format."""
+    return lambda ctx: fake(ctx) | make(ctx)
+
+
+STAGES = {name: fake for name in WEIGHTS} | {
+    "S0": check_video,
+    "S9": fake_with(stub_results.punches_and_defenses),
+    "S10": fake_with(stub_results.events_and_combinations),
+    "S11": fake_with(stub_results.statistics),
+    "S12": fake_with(stub_results.scoring),
+    "S13": fake_with(stub_results.coach),
+    "S15": persist.save_results,
+}

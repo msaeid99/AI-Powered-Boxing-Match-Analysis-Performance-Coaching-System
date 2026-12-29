@@ -1,4 +1,5 @@
 import os
+import uuid
 
 # Set BEFORE the app is imported, so tests never touch the real database or secrets.
 os.environ["DATABASE_URL"] = "sqlite://"
@@ -22,10 +23,14 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import config
+import db as db_module
 import models  # noqa: F401  (registers the tables)
+import storage
 from db import Base
 from deps import get_db
 from main import app
+from worker import dispatcher, stages, tasks
 
 
 @pytest.fixture()
@@ -79,3 +84,63 @@ def register_and_login(client, email="omar@example.com", role="coach"):
     r = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+class FakeQueue:
+    """Collects the messages. work() plays the worker."""
+
+    def __init__(self):
+        self.messages, self.sent = [], []
+
+    def send(self, *message):
+        self.messages.append(message)
+        self.sent.append(message)
+
+    def one(self, message=None):
+        job_id, group, token, *_ = message or self.messages.pop(0)
+        tasks.run_group(str(job_id), group, str(token))
+
+    def work(self):
+        while self.messages:
+            self.one()
+
+
+@pytest.fixture()
+def queue(client, monkeypatch):
+    fake, files = FakeQueue(), {}
+    monkeypatch.setattr(dispatcher, "send", fake.send)
+    monkeypatch.setattr(db_module, "SessionLocal", client.new_session)
+    monkeypatch.setattr(config, "STUB_STAGE_SECONDS", 0)
+    monkeypatch.setattr(storage, "write", lambda key, data, _: files.update({key: data}))
+    monkeypatch.setattr(storage, "read", lambda key: files[key])
+    monkeypatch.setitem(stages.STAGES, "S0", lambda ctx: {"duration_ms": 60_000})
+    fake.files = files
+    return fake
+
+
+@pytest.fixture()
+def owner(client):
+    return register_and_login(client, "first@example.com")
+
+
+@pytest.fixture()
+def video(client, owner):
+    """A match that already has an uploaded video: (match_id, video_id)."""
+    match_id = client.post(f"/api/v1/matches", json=MATCH, headers=owner).json()["id"]
+    with client.new_session() as session:
+        row = models.VideoRow(
+            match_id=uuid.UUID(match_id), filename="v.mp4", content_type="video/mp4",
+            size_bytes=1, storage_key="v",
+        )  # fmt: skip
+        session.add(row)
+        session.commit()
+        return match_id, str(row.id)
+
+
+def start(client, headers, video, key=None, **changes):
+    match_id, video_id = video
+    return client.post(
+        f"/api/v1/matches/{match_id}/analysis-jobs",
+        json={"video_id": video_id, **changes},
+        headers={**headers, "Idempotency-Key": key or str(uuid.uuid4())},
+    )

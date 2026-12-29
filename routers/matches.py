@@ -68,8 +68,10 @@ def replace_rounds(
     db: Session = Depends(get_db),
     user: UserRow = Depends(get_current_user),
 ):
-    """Replaces all round times of the match."""
-    return {"rounds": service.replace_rounds(db, match_id, user.id, data)}
+    """Replaces all round times. If the match was already analyzed, the results are
+    calculated again: follow rerun_job_id."""
+    rounds, rerun_job_id = service.replace_rounds(db, match_id, user.id, data)
+    return {"rounds": rounds, "rerun_job_id": rerun_job_id}
 
 
 @router.put("/{match_id}/identity-seeds", response_model=SeedsOut)

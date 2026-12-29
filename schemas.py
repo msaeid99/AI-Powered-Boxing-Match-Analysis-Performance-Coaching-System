@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
+import contracts
+
 PlayerId = Literal["P1", "P2"]
 RulesetId = Literal["iba_tcr_2026_04_15", "world_boxing_cr"]
 # Milliseconds from the start of the video (at most 24 hours).
@@ -132,7 +134,6 @@ class RoundOut(Output):
 
 class RoundsOut(BaseModel):
     rounds: list[RoundOut]
-    # Filled in later, when editing an analyzed match restarts the last stages.
     rerun_job_id: UUID | None = None
 
 
@@ -188,6 +189,8 @@ class JobOut(Output):
     id: UUID
     match_id: UUID
     video_id: UUID
+    kind: Literal["full", "post_rerun"]
+    source_job_id: UUID | None
     status: Literal[
         "queued", "running", "retry_scheduled", "succeeded", "failed", "canceled"
     ]
@@ -304,3 +307,163 @@ class JobCreate(Input):
     video_id: UUID
     pipeline_release: str | None = Field(default=None, max_length=40)
     options: JobOptions = JobOptions()
+
+
+# ---------- Results ----------
+
+
+class ResultInfo(BaseModel):
+    """At the top of every results answer."""
+
+    job_id: UUID
+    pipeline_release: str
+    is_placeholder: bool = Field(
+        description="true = fake data for building the apps. Show this to the user"
+    )
+
+
+class PlayerTotals(BaseModel):
+    """Read from the saved statistics, not calculated again."""
+
+    punches: float | None
+    punches_per_minute: float | None
+    landed_ratio: float | None
+    blocked_ratio: float | None
+    missed_ratio: float | None
+    combinations: float | None
+
+
+class PlayerSummary(BaseModel):
+    player_id: PlayerId
+    display_name: str
+    totals: PlayerTotals
+
+
+class ScoringOverview(BaseModel):
+    round_number: int
+    candidate_winner: str
+    review_required: bool
+
+
+class SummaryOut(ResultInfo):
+    players: list[PlayerSummary]
+    rounds: list[contracts.ResultRound]
+    scoring_overview: list[ScoringOverview]
+    disclaimer_code: str = contracts.DISCLAIMER
+
+
+class EventsOut(ResultInfo):
+    items: list[contracts.Event]
+    next_cursor: str | None
+    combinations: list[contracts.Combination] | None = None
+
+
+class AnalyticsOut(ResultInfo, contracts.Analytics):
+    pass
+
+
+class CoachReportOut(ResultInfo, contracts.CoachReport):
+    pass
+
+
+class MediaOut(ResultInfo):
+    original: str
+    proxy: str | None
+    annotated: str | None
+    thumbnails: list[str]
+    expires_at: datetime
+
+
+# ---------- Scores from people ----------
+
+
+class JudgeAssessmentIn(Input):
+    score_p1: int = Field(ge=7, le=10)
+    score_p2: int = Field(ge=7, le=10)
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def one_ten(self):
+        if (self.score_p1 == 10) == (self.score_p2 == 10):
+            raise ValueError("one boxer gets 10 and the other 7 to 9")
+        return self
+
+
+class JudgeAssessmentOut(Output):
+    round_number: int
+    judge_user_id: UUID
+    score_p1: int
+    score_p2: int
+    notes: str | None
+    created_at: datetime
+
+
+class OfficialScoreIn(JudgeAssessmentIn):
+    notes: None = None
+    judge_label: Literal["J1", "J2", "J3", "J4", "J5"]
+    verified: bool = False
+
+
+class OfficialScoreOut(Output):
+    round_number: int
+    judge_label: str
+    score_p1: int
+    score_p2: int
+    source: Literal["official_scorecard"]
+    verified: bool
+    entered_by: UUID
+    created_at: datetime
+
+
+class OfficiatingEventIn(Input):
+    event_type: Literal[
+        "warning", "caution", "knockdown", "standing_count", "foul", "deduction",
+        "disqualification",
+    ]  # fmt: skip
+    player_id: PlayerId
+    time_ms: Millis
+    points_deducted: int = Field(default=0, ge=0, le=2)
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def deduction_has_points(self):
+        if self.event_type == "deduction" and not self.points_deducted:
+            raise ValueError("a deduction needs 1 or 2 points")
+        return self
+
+
+class OfficiatingEventOut(Output):
+    id: UUID
+    round_number: int
+    event_type: str
+    player_id: PlayerId
+    time_ms: int
+    points_deducted: int
+    notes: str | None
+    entered_by: UUID
+    created_at: datetime
+
+
+class OfficiatingEventCreated(OfficiatingEventOut):
+    rerun_job_id: UUID | None = None
+
+
+class DerivedScore(BaseModel):
+    """The AI suggestion minus the referee's deductions. Calculated when asked and
+    never saved."""
+
+    round_number: int
+    score_p1: int
+    score_p2: int
+    deducted_p1: int
+    deducted_p2: int
+    disclaimer_code: str = contracts.DISCLAIMER
+
+
+class ScoringOut(ResultInfo):
+    ai_round_assessments: list[contracts.RoundAssessment]
+    judge_assessments: list[JudgeAssessmentOut]
+    official_scores: list[OfficialScoreOut]
+    officiating_events: list[OfficiatingEventOut]
+    derived_after_deductions: list[DerivedScore]
+    disclaimer_code: str = contracts.DISCLAIMER
