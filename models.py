@@ -57,6 +57,20 @@ class RefreshTokenRow(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class AthleteRow(Base):
+    """A boxer in the user's own list. The same boxer can be P1 in one match and P2
+    in another, so this is what connects his matches."""
+
+    __tablename__ = "athletes"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", name="fk_athletes_owner_user_id_users"), index=True
+    )
+    display_name: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class MatchRow(Base):
     __tablename__ = "matches"
     __table_args__ = (
@@ -136,6 +150,14 @@ class ParticipantRow(Base):
     player_id: Mapped[str] = mapped_column(String(2), primary_key=True)
     corner: Mapped[str] = mapped_column(String(4))
     display_name: Mapped[str]
+    athlete_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "athletes.id",
+            name="fk_match_participants_athlete_id_athletes",
+            ondelete="SET NULL",
+        ),
+        index=True,
+    )
     stance_hint: Mapped[str | None] = mapped_column(String(10))
     # Identity seed: where the user tapped this boxer on a video frame.
     seed_timestamp_ms: Mapped[int | None] = mapped_column(Integer)

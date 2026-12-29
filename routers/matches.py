@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 from deps import get_current_user, get_db
 from models import UserRow
 from schemas import (
+    AthleteLink,
     MatchCreate,
     MatchOut,
     MatchPage,
+    PlayerId,
     RoundsIn,
     RoundsOut,
     SeedsIn,
@@ -83,6 +85,19 @@ def replace_seeds(
 ):
     """Where each boxer is on a video frame. Replaces earlier seeds."""
     return {"seeds": service.replace_seeds(db, match_id, user.id, data)}
+
+
+@router.put("/{match_id}/participants/{player_id}/athlete", response_model=MatchOut)
+def link_athlete(
+    match_id: UUID,
+    player_id: PlayerId,
+    data: AthleteLink,
+    db: Session = Depends(get_db),
+    user: UserRow = Depends(get_current_user),
+):
+    """Says who this boxer is in your athletes list. Works before and after the
+    analysis."""
+    return service.link_athlete(db, match_id, user.id, player_id, data.athlete_id)
 
 
 @router.get("/{match_id}/identity-seeds", response_model=SeedsOut)

@@ -82,6 +82,23 @@ class TokenOut(BaseModel):
     expires_in: int = Field(description="Seconds until the token expires")
 
 
+# ---------- Athletes ----------
+
+
+class AthleteIn(Input):
+    display_name: DisplayName
+
+
+class AthleteOut(Output):
+    id: UUID
+    display_name: str
+    created_at: datetime
+
+
+class AthleteLink(Input):
+    athlete_id: UUID | None = Field(description="null removes the connection")
+
+
 # ---------- Matches ----------
 
 
@@ -89,6 +106,9 @@ class ParticipantIn(Input):
     player_id: PlayerId
     display_name: str = Field(min_length=1, max_length=100)
     stance_hint: Literal["orthodox", "southpaw"] | None = None
+    athlete_id: UUID | None = Field(
+        default=None, description="Who this is in your athletes list"
+    )
 
 
 class ParticipantOut(Output):
@@ -96,6 +116,7 @@ class ParticipantOut(Output):
     corner: Literal["red", "blue"]
     display_name: str
     stance_hint: str | None
+    athlete_id: UUID | None
 
 
 class MatchCreate(Input):
@@ -402,6 +423,62 @@ class MediaOut(ResultInfo):
     annotated: str | None
     thumbnails: list[str]
     expires_at: datetime
+
+
+# ---------- History and comparison ----------
+
+ResultWarning = Literal[
+    "placeholder_data",  # some results are fake
+    "different_pipelines",  # another AI version: a change may not be the boxer
+    "different_metric_definitions",  # not comparable at all
+]
+
+
+class AnalyzedMatch(ResultInfo):
+    match_id: UUID
+    title: str
+    match_date: date | None
+    created_at: datetime
+    player_id: PlayerId = Field(description="The side of this boxer in this match")
+    metrics_catalog_version: str
+
+
+class HistoryPoint(AnalyzedMatch):
+    value: float | None = Field(description="null when there was nothing to measure")
+    sample_size: int
+    reliability: float
+
+
+class HistoryOut(BaseModel):
+    athlete: AthleteOut
+    metric_key: str
+    unit: str | None
+    points: list[HistoryPoint] = Field(description="Oldest match first")
+    warnings: list[ResultWarning]
+
+
+class MetricChange(BaseModel):
+    metric_key: str
+    unit: str
+    a: float | None
+    b: float | None
+    diff: float | None = Field(
+        description="b minus a. null if one is missing, or if they are not comparable"
+    )
+
+
+class AthleteChange(BaseModel):
+    athlete: AthleteOut
+    a: AnalyzedMatch
+    b: AnalyzedMatch
+    metrics: list[MetricChange]
+
+
+class CompareOut(BaseModel):
+    athletes: list[AthleteChange] = Field(
+        description="One, or two if the same boxers met again"
+    )
+    warnings: list[ResultWarning]
 
 
 # ---------- Scores from people ----------

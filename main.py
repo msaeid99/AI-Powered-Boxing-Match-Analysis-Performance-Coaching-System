@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import CORS_ORIGINS
 from errors import Problem, install_error_handlers
 from routers import (
+    athletes,
     auth,
     health,
     jobs,
@@ -29,6 +30,7 @@ install_error_handlers(app)
 app.include_router(health.router)
 for router in (
     auth.router,
+    athletes.router,  # before matches: /matches/compare is not a match id
     matches.router,
     uploads.router,
     videos.router,

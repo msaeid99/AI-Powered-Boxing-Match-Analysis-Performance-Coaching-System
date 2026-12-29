@@ -17,8 +17,9 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Analysis results | **Fake** (`stub-0.1.0`) until the AI stages are ready |
 | Results, scoring on three levels, coach report, recalculation after edits | Done |
 | Refresh tokens, logout, profile, rate limits | Done |
+| Athletes, history over matches, comparing two matches | Done |
 | A limited database user for the worker | Done |
-| Automated tests (173), run by GitHub after every push | Done |
+| Automated tests (184), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -90,6 +91,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | GET | `/api/v1/matches/{id}/results/scoring` | Yes | AI suggestion, judges and official scores, separately |
 | GET | `/api/v1/matches/{id}/results/coaching-report?player_id=&lang=` | Yes | Coach report, `ar` or `en` |
 | GET | `/api/v1/matches/{id}/results/media` | Yes | Video links, valid 60 minutes |
+| GET, POST | `/api/v1/athletes` | Yes | Your list of boxers |
+| PATCH, DELETE | `/api/v1/athletes/{id}` | Yes | Rename or remove a boxer. His matches stay |
+| PUT | `/api/v1/matches/{id}/participants/{P1 or P2}/athlete` | Yes | Say who this boxer is |
+| GET | `/api/v1/athletes/{id}/history?metric_key=M01` | Yes | One statistic in all his matches, for a chart |
+| GET | `/api/v1/matches/compare?a=&b=` | Yes | How he changed from match a to match b |
 | PUT | `/api/v1/matches/{id}/rounds/{n}/judge-assessment` | Coach, judge | Your score for a round |
 | PUT | `/api/v1/matches/{id}/rounds/{n}/official-score` | Coach, judge | Copied from the official scorecard |
 | POST, DELETE | `/api/v1/matches/{id}/rounds/{n}/officiating-events` | Coach, judge | Referee decisions |
@@ -172,6 +178,18 @@ uv run python -m scripts.analyze --rounds 0:00-3:00,4:00-7:00
 | M13 | Share missed | M24, M25 | Misses forced on the opponent, last round against first |
 
 An AI team adds its stage in `worker/stages.py` with a function that takes `ctx` and returns a `dict`. `ctx.report(0.5)` saves the progress and stops the work if the user canceled, so call it often.
+
+## Following a boxer
+
+P1 and P2 are only sides of one match. To follow a real person, connect him to an athlete:
+
+1. `POST /athletes` with his name, once.
+2. Send his `athlete_id` with the participant when creating a match, or connect an old match with `PUT .../participants/P1/athlete`.
+3. `GET /athletes/{id}/history?metric_key=M01` gives one point per analyzed match, oldest first. `GET /matches/compare` gives all statistics of two matches with `diff` = b minus a.
+
+The numbers are read from the saved results, never calculated again. Matches can have different lengths, so statistics such as punches per minute (M02) compare better than totals.
+
+**Always show the `warnings`:** `placeholder_data` (some results are fake), `different_pipelines` (another AI version, so a change may not be the boxer), `different_metric_definitions` (not comparable, `diff` is null).
 
 ## Every day
 

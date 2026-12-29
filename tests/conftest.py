@@ -43,6 +43,8 @@ def client():
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
         )
+        with engine.connect() as connection:  # SQLite ignores foreign keys by default
+            connection.exec_driver_sql("PRAGMA foreign_keys = ON")
     else:
         engine = create_engine(TEST_DATABASE_URL)
         Base.metadata.drop_all(engine)
