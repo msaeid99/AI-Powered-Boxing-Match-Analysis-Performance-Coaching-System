@@ -131,6 +131,11 @@ queued, running, retry_scheduled -> canceled
 - If a worker dies, its job is noticed after 5 minutes without a sign of life, and continues.
 - A match can have only one active job.
 
+Try it with your newest uploaded match, with the server and worker running:
+```
+uv run python -m scripts.analyze
+```
+
 An AI team adds its stage in `worker/stages.py` with a function that takes `ctx` and returns a `dict`. `ctx.report(0.5)` saves the progress and stops the work if the user canceled, so call it often.
 
 ## Docker services
