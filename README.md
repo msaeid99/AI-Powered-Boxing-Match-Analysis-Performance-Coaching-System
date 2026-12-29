@@ -18,7 +18,7 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Results, scoring on three levels, coach report, recalculation after edits | Done |
 | Refresh tokens, logout, profile, rate limits | Done |
 | A limited database user for the worker | Done |
-| Automated tests (169), run by GitHub after every push | Done |
+| Automated tests (173), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -201,6 +201,25 @@ The steps of `scripts.start` can also be run one by one: `docker compose up -d -
 - **`docker compose down -v` deletes all data.** Do not use it unless you mean it.
 
 The ports are open only to your own computer. The API's storage key can use only the `boxing-media` bucket. If you change `CORS_ORIGINS`, run `setup_storage` again.
+
+## Backups
+
+Save the database and all videos into one zip file. The server may keep running:
+```
+uv run python -m scripts.backup
+```
+It goes to the folder `backend-backups`, next to the project, and is checked after saving. Copy it to a USB disk or a private cloud folder too, because a backup on the same laptop is lost together with the laptop. For another folder, add `--to D:\backups`.
+
+Bring back the newest backup, or a chosen one. Stop the server first:
+```
+uv run python -m scripts.restore
+uv run python -m scripts.restore "C:\path\to\backup.zip"
+```
+**This replaces everything in the database.** It asks first, and saves the current state in `backend-backups/before-restore`.
+
+- The file contains private data (emails, password hashes, videos). Never share it or put it in Git.
+- `.env` is not included. On a new computer, make a new one with `setup_env`, run `scripts.start` once, stop it, and then restore. Users must log in again.
+- Unfinished uploads are not included.
 
 ## Tests
 
