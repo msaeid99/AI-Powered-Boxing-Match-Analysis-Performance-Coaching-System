@@ -6,6 +6,7 @@
 2. In a second terminal: `uv run python -m scripts.check_all`. It must end with "Everything works".
 3. Upload the video you want to show, so it is ready: `uv run python -m scripts.upload_video "C:\path\to\video.mp4"`
 4. Analyze it once, with the real round times: `uv run python -m scripts.analyze --rounds 0:00-3:00,4:00-7:00`
+5. Save everything: `uv run python -m scripts.backup`
 
 Keep a screen recording of a good run, in case something fails in the room.
 
