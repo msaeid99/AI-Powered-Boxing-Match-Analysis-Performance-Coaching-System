@@ -1,0 +1,4981 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Boxing Analysis Backend",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Is the server process alive?",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Ready",
+        "description": "Can the server reach its database, queue and storage?",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Refresh",
+        "description": "New tokens without a password. The old refresh token stops working, and\nusing it again ends the login (token_reuse_detected).",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Ends this login. Other devices stay logged in.",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_v1_users_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Change Me",
+        "description": "A new password also needs current_password, and ends all logins.",
+        "operationId": "change_me_api_v1_users_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/matches": {
+      "post": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Create Match",
+        "operationId": "create_match_api_v1_matches_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "List Matches",
+        "description": "Newest first.",
+        "operationId": "list_matches_api_v1_matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}": {
+      "get": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Get Match",
+        "operationId": "get_match_api_v1_matches__match_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Delete Match",
+        "description": "Soft delete: the match disappears for the user but is still stored.",
+        "operationId": "delete_match_api_v1_matches__match_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/rounds": {
+      "put": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Replace Rounds",
+        "description": "Replaces all round times. If the match was already analyzed, the results are\ncalculated again: follow rerun_job_id.",
+        "operationId": "replace_rounds_api_v1_matches__match_id__rounds_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/identity-seeds": {
+      "put": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Replace Seeds",
+        "description": "Where each boxer is on a video frame. Replaces earlier seeds.",
+        "operationId": "replace_seeds_api_v1_matches__match_id__identity_seeds_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeedsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeedsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Get Seeds",
+        "operationId": "get_seeds_api_v1_matches__match_id__identity_seeds_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeedsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/uploads": {
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Start Upload",
+        "description": "Step 1. Sending the same Idempotency-Key again returns the same upload.",
+        "operationId": "start_upload_api_v1_matches__match_id__uploads_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 100,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{upload_id}/parts:sign": {
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Sign Parts",
+        "description": "Step 2. Links for sending parts straight to storage with PUT (15 minutes).",
+        "operationId": "sign_parts_api_v1_uploads__upload_id__parts_sign_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartsToSign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedParts"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{upload_id}": {
+      "get": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Upload State",
+        "description": "Which parts arrived. Use this to resume.",
+        "operationId": "upload_state_api_v1_uploads__upload_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadState"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Cancel Upload",
+        "operationId": "cancel_upload_api_v1_uploads__upload_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/{upload_id}/complete": {
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Complete Upload",
+        "description": "Step 3. Joins the parts into one video. Safe to send again.",
+        "operationId": "complete_upload_api_v1_uploads__upload_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadComplete"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadCompleted"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/videos/{video_id}/thumbnail": {
+      "get": {
+        "tags": [
+          "videos"
+        ],
+        "summary": "Thumbnail",
+        "description": "One picture from the video, 640 pixels wide.",
+        "operationId": "thumbnail_api_v1_videos__video_id__thumbnail_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "video_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Video Id"
+            }
+          },
+          {
+            "name": "timestamp_ms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 86400000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Timestamp Ms"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/analysis-jobs": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Start Analysis",
+        "description": "Starts the analysis. Sending the same Idempotency-Key again is safe.",
+        "operationId": "start_analysis_api_v1_matches__match_id__analysis_jobs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 100,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Job",
+        "description": "Ask every 5 seconds to show the progress.",
+        "operationId": "get_job_api_v1_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Cancel Job",
+        "description": "A running job stops at its next step, so keep asking for its status.",
+        "operationId": "cancel_job_api_v1_jobs__job_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/retry": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Retry Job",
+        "description": "Continues a failed job after its last finished stage.",
+        "operationId": "retry_job_api_v1_jobs__job_id__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/summary": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_api_v1_matches__match_id__results_summary_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/events": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Events",
+        "description": "Punches and defenses, in the order they happened.",
+        "operationId": "events_api_v1_matches__match_id__results_events_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "player_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "P1",
+                    "P2"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Player Id"
+            }
+          },
+          {
+            "name": "round_number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 12,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round Number"
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "punch",
+                    "defense"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Type"
+            }
+          },
+          {
+            "name": "punch_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "jab",
+                    "cross",
+                    "lead_hook",
+                    "rear_hook",
+                    "lead_uppercut",
+                    "rear_uppercut",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Punch Type"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "potentially_landed",
+                    "blocked",
+                    "missed",
+                    "uncertain"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outcome"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "combinations",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Include"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/analytics": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Analytics",
+        "description": "The statistics M01 to M25, for the match and for every round.",
+        "operationId": "analytics_api_v1_matches__match_id__results_analytics_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/scoring": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Get Scoring",
+        "description": "The AI suggestion, the judges and the official scores, in separate lists.",
+        "operationId": "get_scoring_api_v1_matches__match_id__results_scoring_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/coaching-report": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Coaching Report",
+        "operationId": "coaching_report_api_v1_matches__match_id__results_coaching_report_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "player_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "P1",
+                "P2"
+              ],
+              "type": "string",
+              "title": "Player Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ar",
+                "en"
+              ],
+              "type": "string",
+              "default": "ar",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/results/media": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Media",
+        "description": "Links for watching the video. They work for 60 minutes.",
+        "operationId": "media_api_v1_matches__match_id__results_media_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/rounds/{round_number}/judge-assessment": {
+      "put": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Judge Assessment",
+        "description": "Your own score for this round. Sending it again changes it.",
+        "operationId": "judge_assessment_api_v1_matches__match_id__rounds__round_number__judge_assessment_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "round_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Round Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JudgeAssessmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JudgeAssessmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/rounds/{round_number}/official-score": {
+      "put": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Official Score",
+        "description": "Copied from the official scorecard, one for each judge J1 to J5.",
+        "operationId": "official_score_api_v1_matches__match_id__rounds__round_number__official_score_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "round_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Round Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficialScoreIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficialScoreOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/rounds/{round_number}/officiating-events": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Add Officiating Event",
+        "description": "A decision of the referee. The results are calculated again after it.",
+        "operationId": "add_officiating_event_api_v1_matches__match_id__rounds__round_number__officiating_events_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "round_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Round Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficiatingEventIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficiatingEventCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/rounds/{round_number}/officiating-events/{event_id}": {
+      "delete": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Delete Officiating Event",
+        "description": "For an event entered by mistake.",
+        "operationId": "delete_officiating_event_api_v1_matches__match_id__rounds__round_number__officiating_events__event_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "round_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Round Number"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyticsOut": {
+        "properties": {
+          "metrics_catalog_version": {
+            "type": "string",
+            "title": "Metrics Catalog Version"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRound"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerMetrics"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Players"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/Comparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metrics_catalog_version",
+          "rounds",
+          "players",
+          "comparisons",
+          "job_id",
+          "pipeline_release",
+          "is_placeholder"
+        ],
+        "title": "AnalyticsOut"
+      },
+      "CoachItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "weakness",
+              "recommendation"
+            ],
+            "title": "Kind"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "metric_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Metric Refs"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidence"
+          },
+          "exercise_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exercise Ids"
+          },
+          "reliability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reliability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "kind",
+          "rule_id",
+          "title",
+          "text",
+          "metric_refs",
+          "evidence",
+          "exercise_ids",
+          "reliability"
+        ],
+        "title": "CoachItem"
+      },
+      "CoachReportOut": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CoachItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "skipped_rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped Rules"
+          },
+          "disclaimers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Disclaimers"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "player_id",
+          "language",
+          "generated_at",
+          "items",
+          "skipped_rules",
+          "disclaimers",
+          "job_id",
+          "pipeline_release",
+          "is_placeholder"
+        ],
+        "title": "CoachReportOut"
+      },
+      "Combination": {
+        "properties": {
+          "combination_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Combination Id"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "round_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Number"
+          },
+          "event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Event Ids"
+          },
+          "pattern": {
+            "type": "string",
+            "title": "Pattern"
+          },
+          "start_time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Time Ms"
+          },
+          "end_time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End Time Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "combination_id",
+          "player_id",
+          "round_number",
+          "event_ids",
+          "pattern",
+          "start_time_ms",
+          "end_time_ms"
+        ],
+        "title": "Combination"
+      },
+      "Comparison": {
+        "properties": {
+          "metric_key": {
+            "type": "string",
+            "title": "Metric Key"
+          },
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number",
+            "description": "0 = the whole match"
+          },
+          "p1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1"
+          },
+          "p2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric_key",
+          "round_number",
+          "p1",
+          "p2",
+          "diff"
+        ],
+        "title": "Comparison"
+      },
+      "DerivedScore": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "score_p1": {
+            "type": "integer",
+            "title": "Score P1"
+          },
+          "score_p2": {
+            "type": "integer",
+            "title": "Score P2"
+          },
+          "deducted_p1": {
+            "type": "integer",
+            "title": "Deducted P1"
+          },
+          "deducted_p2": {
+            "type": "integer",
+            "title": "Deducted P2"
+          },
+          "disclaimer_code": {
+            "type": "string",
+            "title": "Disclaimer Code",
+            "default": "AI_ASSIST_NOT_OFFICIAL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_number",
+          "score_p1",
+          "score_p2",
+          "deducted_p1",
+          "deducted_p2"
+        ],
+        "title": "DerivedScore",
+        "description": "The AI suggestion minus the referee's deductions. Calculated when asked and\nnever saved."
+      },
+      "Event": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "round_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Number",
+            "description": "null when no rounds were set"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "opponent_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Opponent Id"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "punch",
+              "defense"
+            ],
+            "title": "Event Type"
+          },
+          "start_time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Time Ms"
+          },
+          "peak_time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Peak Time Ms"
+          },
+          "end_time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End Time Ms"
+          },
+          "start_frame": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Frame"
+          },
+          "peak_frame": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Peak Frame"
+          },
+          "end_frame": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End Frame"
+          },
+          "punch_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jab",
+                  "cross",
+                  "lead_hook",
+                  "rear_hook",
+                  "lead_uppercut",
+                  "rear_uppercut",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punch Type"
+          },
+          "hand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lead",
+                  "rear",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hand"
+          },
+          "hand_side": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hand Side"
+          },
+          "target_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "head",
+                  "body",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Zone"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "potentially_landed",
+                  "blocked",
+                  "missed",
+                  "uncertain"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "defense_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high_guard",
+                  "block",
+                  "parry",
+                  "slip",
+                  "weave",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defense Type"
+          },
+          "related_event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Event Id",
+            "description": "Defense: the punch it answers"
+          },
+          "combination_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Id"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "confidences": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Confidences"
+          },
+          "source_model_version": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Source Model Version"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "round_number",
+          "player_id",
+          "opponent_id",
+          "event_type",
+          "start_time_ms",
+          "peak_time_ms",
+          "end_time_ms",
+          "start_frame",
+          "peak_frame",
+          "end_frame",
+          "punch_type",
+          "hand",
+          "hand_side",
+          "target_zone",
+          "outcome",
+          "defense_type",
+          "related_event_id",
+          "combination_id",
+          "confidence",
+          "confidences",
+          "source_model_version",
+          "flags"
+        ],
+        "title": "Event"
+      },
+      "EventsOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "combinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Combination"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combinations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "items",
+          "next_cursor"
+        ],
+        "title": "EventsOut"
+      },
+      "Evidence": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Time Ms"
+          },
+          "round_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Number"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "time_ms",
+          "round_number"
+        ],
+        "title": "Evidence"
+      },
+      "FieldProblem": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "FieldProblem"
+      },
+      "FinishedPart": {
+        "properties": {
+          "part_number": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Part Number"
+          },
+          "etag": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Etag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "part_number",
+          "etag"
+        ],
+        "title": "FinishedPart"
+      },
+      "JobCreate": {
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Video Id"
+          },
+          "pipeline_release": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Release"
+          },
+          "options": {
+            "$ref": "#/components/schemas/JobOptions",
+            "default": {
+              "render_video": true
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "video_id"
+        ],
+        "title": "JobCreate",
+        "example": {
+          "video_id": "the id from the videos list of the match"
+        }
+      },
+      "JobOptions": {
+        "properties": {
+          "render_video": {
+            "type": "boolean",
+            "title": "Render Video",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "JobOptions"
+      },
+      "JobOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "video_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Video Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "full",
+              "post_rerun"
+            ],
+            "title": "Kind"
+          },
+          "source_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Job Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "retry_scheduled",
+              "succeeded",
+              "failed",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "S0 to S15"
+          },
+          "progress": {
+            "type": "integer",
+            "title": "Progress",
+            "description": "0 to 100"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          },
+          "cancel_requested": {
+            "type": "boolean",
+            "title": "Cancel Requested"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release",
+            "description": "A name starting with \"stub\" means the results are not real"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "match_id",
+          "video_id",
+          "kind",
+          "source_job_id",
+          "status",
+          "stage",
+          "progress",
+          "attempts",
+          "error_code",
+          "error_detail",
+          "cancel_requested",
+          "pipeline_release",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "JobOut"
+      },
+      "JudgeAssessmentIn": {
+        "properties": {
+          "score_p1": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 7.0,
+            "title": "Score P1"
+          },
+          "score_p2": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 7.0,
+            "title": "Score P2"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score_p1",
+          "score_p2"
+        ],
+        "title": "JudgeAssessmentIn"
+      },
+      "JudgeAssessmentOut": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "judge_user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Judge User Id"
+          },
+          "score_p1": {
+            "type": "integer",
+            "title": "Score P1"
+          },
+          "score_p2": {
+            "type": "integer",
+            "title": "Score P2"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_number",
+          "judge_user_id",
+          "score_p1",
+          "score_p2",
+          "notes",
+          "created_at"
+        ],
+        "title": "JudgeAssessmentOut"
+      },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn"
+      },
+      "MatchCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "ruleset_id": {
+            "type": "string",
+            "enum": [
+              "iba_tcr_2026_04_15",
+              "world_boxing_cr"
+            ],
+            "title": "Ruleset Id"
+          },
+          "rounds_planned": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Rounds Planned"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantIn"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "ruleset_id",
+          "rounds_planned",
+          "participants"
+        ],
+        "title": "MatchCreate",
+        "example": {
+          "match_date": "2026-12-28",
+          "participants": [
+            {
+              "display_name": "Ali",
+              "player_id": "P1"
+            },
+            {
+              "display_name": "Omar",
+              "player_id": "P2"
+            }
+          ],
+          "rounds_planned": 3,
+          "ruleset_id": "iba_tcr_2026_04_15",
+          "title": "Final"
+        }
+      },
+      "MatchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "ruleset_id": {
+            "type": "string",
+            "title": "Ruleset Id"
+          },
+          "rounds_planned": {
+            "type": "integer",
+            "title": "Rounds Planned"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantOut"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/RoundOut"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/VideoOut"
+            },
+            "type": "array",
+            "title": "Videos"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "match_date",
+          "ruleset_id",
+          "rounds_planned",
+          "status",
+          "created_at",
+          "participants",
+          "rounds",
+          "videos",
+          "latest_job"
+        ],
+        "title": "MatchOut"
+      },
+      "MatchPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MatchSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Send this back as ?cursor= for the next page. null = last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "MatchPage"
+      },
+      "MatchSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "ruleset_id": {
+            "type": "string",
+            "title": "Ruleset Id"
+          },
+          "rounds_planned": {
+            "type": "integer",
+            "title": "Rounds Planned"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantOut"
+            },
+            "type": "array",
+            "title": "Participants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "match_date",
+          "ruleset_id",
+          "rounds_planned",
+          "status",
+          "created_at",
+          "participants"
+        ],
+        "title": "MatchSummary"
+      },
+      "MediaOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "proxy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxy"
+          },
+          "annotated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annotated"
+          },
+          "thumbnails": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Thumbnails"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "original",
+          "proxy",
+          "annotated",
+          "thumbnails",
+          "expires_at"
+        ],
+        "title": "MediaOut"
+      },
+      "Metric": {
+        "properties": {
+          "metric_key": {
+            "type": "string",
+            "pattern": "^M(0[1-9]|1\\d|2[0-5])$",
+            "title": "Metric Key"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "null when there was nothing to measure"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "per_min",
+              "ratio",
+              "ms",
+              "torso_units",
+              "pct"
+            ],
+            "title": "Unit"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "sample_size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Size"
+          },
+          "coverage": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Coverage"
+          },
+          "reliability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reliability"
+          },
+          "definition_ref": {
+            "type": "string",
+            "title": "Definition Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric_key",
+          "value",
+          "unit",
+          "numerator",
+          "denominator",
+          "sample_size",
+          "coverage",
+          "reliability",
+          "definition_ref"
+        ],
+        "title": "Metric"
+      },
+      "OfficialScoreIn": {
+        "properties": {
+          "score_p1": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 7.0,
+            "title": "Score P1"
+          },
+          "score_p2": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 7.0,
+            "title": "Score P2"
+          },
+          "notes": {
+            "type": "null",
+            "title": "Notes"
+          },
+          "judge_label": {
+            "type": "string",
+            "enum": [
+              "J1",
+              "J2",
+              "J3",
+              "J4",
+              "J5"
+            ],
+            "title": "Judge Label"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score_p1",
+          "score_p2",
+          "judge_label"
+        ],
+        "title": "OfficialScoreIn"
+      },
+      "OfficialScoreOut": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "judge_label": {
+            "type": "string",
+            "title": "Judge Label"
+          },
+          "score_p1": {
+            "type": "integer",
+            "title": "Score P1"
+          },
+          "score_p2": {
+            "type": "integer",
+            "title": "Score P2"
+          },
+          "source": {
+            "type": "string",
+            "const": "official_scorecard",
+            "title": "Source"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "entered_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entered By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_number",
+          "judge_label",
+          "score_p1",
+          "score_p2",
+          "source",
+          "verified",
+          "entered_by",
+          "created_at"
+        ],
+        "title": "OfficialScoreOut"
+      },
+      "OfficiatingEventCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "time_ms": {
+            "type": "integer",
+            "title": "Time Ms"
+          },
+          "points_deducted": {
+            "type": "integer",
+            "title": "Points Deducted"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "entered_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entered By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "rerun_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerun Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round_number",
+          "event_type",
+          "player_id",
+          "time_ms",
+          "points_deducted",
+          "notes",
+          "entered_by",
+          "created_at"
+        ],
+        "title": "OfficiatingEventCreated"
+      },
+      "OfficiatingEventIn": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "caution",
+              "knockdown",
+              "standing_count",
+              "foul",
+              "deduction",
+              "disqualification"
+            ],
+            "title": "Event Type"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "time_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Time Ms"
+          },
+          "points_deducted": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Points Deducted",
+            "default": 0
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_type",
+          "player_id",
+          "time_ms"
+        ],
+        "title": "OfficiatingEventIn"
+      },
+      "OfficiatingEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "time_ms": {
+            "type": "integer",
+            "title": "Time Ms"
+          },
+          "points_deducted": {
+            "type": "integer",
+            "title": "Points Deducted"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "entered_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entered By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "round_number",
+          "event_type",
+          "player_id",
+          "time_ms",
+          "points_deducted",
+          "notes",
+          "entered_by",
+          "created_at"
+        ],
+        "title": "OfficiatingEventOut"
+      },
+      "ParticipantIn": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "stance_hint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "orthodox",
+                  "southpaw"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stance Hint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "player_id",
+          "display_name"
+        ],
+        "title": "ParticipantIn"
+      },
+      "ParticipantOut": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "corner": {
+            "type": "string",
+            "enum": [
+              "red",
+              "blue"
+            ],
+            "title": "Corner"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "stance_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stance Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "corner",
+          "display_name",
+          "stance_hint"
+        ],
+        "title": "ParticipantOut"
+      },
+      "PartsToSign": {
+        "properties": {
+          "part_numbers": {
+            "items": {
+              "type": "integer",
+              "maximum": 10000.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Part Numbers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "part_numbers"
+        ],
+        "title": "PartsToSign"
+      },
+      "PlayerMetrics": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "match": {
+            "items": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "array",
+            "title": "Match"
+          },
+          "by_round": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Metric"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "By Round"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "player_id",
+          "match",
+          "by_round"
+        ],
+        "title": "PlayerMetrics"
+      },
+      "PlayerSummary": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PlayerTotals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "display_name",
+          "totals"
+        ],
+        "title": "PlayerSummary"
+      },
+      "PlayerTotals": {
+        "properties": {
+          "punches": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punches"
+          },
+          "punches_per_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punches Per Minute"
+          },
+          "landed_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed Ratio"
+          },
+          "blocked_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Ratio"
+          },
+          "missed_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed Ratio"
+          },
+          "combinations": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combinations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "punches",
+          "punches_per_minute",
+          "landed_ratio",
+          "blocked_ratio",
+          "missed_ratio",
+          "combinations"
+        ],
+        "title": "PlayerTotals",
+        "description": "Read from the saved statistics, not calculated again."
+      },
+      "Problem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "instance": {
+            "type": "string",
+            "title": "Instance"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldProblem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "code"
+        ],
+        "title": "Problem"
+      },
+      "RefreshIn": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshIn"
+      },
+      "ResultRound": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End Ms"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round_number",
+          "start_ms",
+          "end_ms",
+          "source"
+        ],
+        "title": "ResultRound"
+      },
+      "RoundAssessment": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Round Number"
+          },
+          "ruleset_id": {
+            "type": "string",
+            "title": "Ruleset Id"
+          },
+          "ruleset_version": {
+            "type": "string",
+            "title": "Ruleset Version"
+          },
+          "candidate_winner": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "too_close"
+            ],
+            "title": "Candidate Winner"
+          },
+          "suggested_score": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "P1",
+                    "P2"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Score"
+          },
+          "decisive_criterion": {
+            "type": "string",
+            "enum": [
+              "quality_blows",
+              "domination",
+              "too_close"
+            ],
+            "title": "Decisive Criterion"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "evidence_event_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Evidence Event Ids"
+          },
+          "review_required": {
+            "type": "boolean",
+            "title": "Review Required"
+          },
+          "disclaimer_code": {
+            "type": "string",
+            "const": "AI_ASSIST_NOT_OFFICIAL",
+            "title": "Disclaimer Code"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round_number",
+          "ruleset_id",
+          "ruleset_version",
+          "candidate_winner",
+          "suggested_score",
+          "decisive_criterion",
+          "confidence",
+          "evidence",
+          "evidence_event_ids",
+          "review_required",
+          "disclaimer_code",
+          "engine_version"
+        ],
+        "title": "RoundAssessment",
+        "description": "Level 1 of 3: what the AI suggests. Never an official score."
+      },
+      "RoundIn": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Round Number"
+          },
+          "start_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "End Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round_number",
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "RoundIn"
+      },
+      "RoundOut": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "start_ms": {
+            "type": "integer",
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "title": "End Ms"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_number",
+          "start_ms",
+          "end_ms",
+          "source"
+        ],
+        "title": "RoundOut"
+      },
+      "RoundsIn": {
+        "properties": {
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/RoundIn"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Rounds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rounds"
+        ],
+        "title": "RoundsIn"
+      },
+      "RoundsOut": {
+        "properties": {
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/RoundOut"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "rerun_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rerun Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rounds"
+        ],
+        "title": "RoundsOut"
+      },
+      "ScoringOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "ai_round_assessments": {
+            "items": {
+              "$ref": "#/components/schemas/RoundAssessment"
+            },
+            "type": "array",
+            "title": "Ai Round Assessments"
+          },
+          "judge_assessments": {
+            "items": {
+              "$ref": "#/components/schemas/JudgeAssessmentOut"
+            },
+            "type": "array",
+            "title": "Judge Assessments"
+          },
+          "official_scores": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialScoreOut"
+            },
+            "type": "array",
+            "title": "Official Scores"
+          },
+          "officiating_events": {
+            "items": {
+              "$ref": "#/components/schemas/OfficiatingEventOut"
+            },
+            "type": "array",
+            "title": "Officiating Events"
+          },
+          "derived_after_deductions": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedScore"
+            },
+            "type": "array",
+            "title": "Derived After Deductions"
+          },
+          "disclaimer_code": {
+            "type": "string",
+            "title": "Disclaimer Code",
+            "default": "AI_ASSIST_NOT_OFFICIAL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "ai_round_assessments",
+          "judge_assessments",
+          "official_scores",
+          "officiating_events",
+          "derived_after_deductions"
+        ],
+        "title": "ScoringOut"
+      },
+      "ScoringOverview": {
+        "properties": {
+          "round_number": {
+            "type": "integer",
+            "title": "Round Number"
+          },
+          "candidate_winner": {
+            "type": "string",
+            "title": "Candidate Winner"
+          },
+          "review_required": {
+            "type": "boolean",
+            "title": "Review Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_number",
+          "candidate_winner",
+          "review_required"
+        ],
+        "title": "ScoringOverview"
+      },
+      "SeedIn": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "timestamp_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Timestamp Ms"
+          },
+          "x_norm": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X Norm"
+          },
+          "y_norm": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y Norm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "player_id",
+          "timestamp_ms",
+          "x_norm",
+          "y_norm"
+        ],
+        "title": "SeedIn"
+      },
+      "SeedOut": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "timestamp_ms": {
+            "type": "integer",
+            "title": "Timestamp Ms"
+          },
+          "x_norm": {
+            "type": "number",
+            "title": "X Norm"
+          },
+          "y_norm": {
+            "type": "number",
+            "title": "Y Norm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "timestamp_ms",
+          "x_norm",
+          "y_norm"
+        ],
+        "title": "SeedOut"
+      },
+      "SeedsIn": {
+        "properties": {
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedIn"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Seeds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seeds"
+        ],
+        "title": "SeedsIn"
+      },
+      "SeedsOut": {
+        "properties": {
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedOut"
+            },
+            "type": "array",
+            "title": "Seeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seeds"
+        ],
+        "title": "SeedsOut"
+      },
+      "SignedPart": {
+        "properties": {
+          "part_number": {
+            "type": "integer",
+            "title": "Part Number"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_number",
+          "url",
+          "expires_at"
+        ],
+        "title": "SignedPart"
+      },
+      "SignedParts": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/SignedPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "title": "SignedParts"
+      },
+      "SummaryOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerSummary"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRound"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "scoring_overview": {
+            "items": {
+              "$ref": "#/components/schemas/ScoringOverview"
+            },
+            "type": "array",
+            "title": "Scoring Overview"
+          },
+          "disclaimer_code": {
+            "type": "string",
+            "title": "Disclaimer Code",
+            "default": "AI_ASSIST_NOT_OFFICIAL"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "players",
+          "rounds",
+          "scoring_overview"
+        ],
+        "title": "SummaryOut"
+      },
+      "TokenOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token",
+            "description": "Send it to /auth/refresh for new tokens. It works only once"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Seconds until the token expires"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "TokenOut"
+      },
+      "UploadComplete": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/FinishedPart"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "minItems": 1,
+            "title": "Parts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "title": "UploadComplete"
+      },
+      "UploadCompleted": {
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Video Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "uploaded",
+            "title": "Status",
+            "default": "uploaded"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "video_id",
+          "size_bytes"
+        ],
+        "title": "UploadCompleted"
+      },
+      "UploadCreate": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size Bytes"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type",
+            "description": "video/mp4 or video/quicktime"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filename",
+          "size_bytes",
+          "content_type"
+        ],
+        "title": "UploadCreate",
+        "example": {
+          "content_type": "video/mp4",
+          "filename": "final.mp4",
+          "size_bytes": 209715200
+        }
+      },
+      "UploadCreated": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          },
+          "part_size": {
+            "type": "integer",
+            "title": "Part Size"
+          },
+          "parts_total": {
+            "type": "integer",
+            "title": "Parts Total"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "part_size",
+          "parts_total",
+          "expires_at"
+        ],
+        "title": "UploadCreated"
+      },
+      "UploadState": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          },
+          "part_size": {
+            "type": "integer",
+            "title": "Part Size"
+          },
+          "parts_total": {
+            "type": "integer",
+            "title": "Parts Total"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "uploaded": {
+            "items": {
+              "$ref": "#/components/schemas/UploadedPart"
+            },
+            "type": "array",
+            "title": "Uploaded"
+          },
+          "video_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Id",
+            "description": "Set once the upload is completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "part_size",
+          "parts_total",
+          "expires_at",
+          "status",
+          "uploaded",
+          "video_id"
+        ],
+        "title": "UploadState"
+      },
+      "UploadedPart": {
+        "properties": {
+          "part_number": {
+            "type": "integer",
+            "title": "Part Number"
+          },
+          "etag": {
+            "type": "string",
+            "title": "Etag"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_number",
+          "etag",
+          "size"
+        ],
+        "title": "UploadedPart"
+      },
+      "UserChange": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "current_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Password"
+          },
+          "new_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UserChange",
+        "description": "Send only what should change."
+      },
+      "UserCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "coach",
+              "judge",
+              "athlete"
+            ],
+            "title": "Role"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "role"
+        ],
+        "title": "UserCreate"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "created_at"
+        ],
+        "title": "UserOut"
+      },
+      "VideoOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "created_at"
+        ],
+        "title": "VideoOut"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+# Everything the backend needs besides Python: database, job queue, video storage.
+#
+#   Start:   docker compose up -d --wait
+#   Status:  docker compose ps
+#   Stop:    docker compose stop        (keeps all data)
+#   DANGER:  docker compose down -v     (deletes all data)
+#
+# Passwords come from .env. Create them once with: uv run python -m scripts.setup_env
+# Ports are opened on 127.0.0.1 only, so other devices cannot reach them.
+
+name: bas
+
+services:
+  db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup_env first}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d bas"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  valkey:
+    image: valkey/valkey:9.2.2
+    restart: unless-stopped
+    # Writes every change to disk, so waiting jobs survive a restart.
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["valkey-data:/data"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command:
+      - server
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -s3
+      - -s3.config=/etc/seaweedfs/s3.json
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["seaweedfs-data:/data"]
+    configs:
+      - source: s3-users
+        target: /etc/seaweedfs/s3.json
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+configs:
+  # One storage user per job, so a leaked key can do as little as possible.
+  # "admin" only creates the bucket; the API can only use boxing-media.
+  s3-users:
+    content: |
+      {
+        "identities": [
+          {
+            "name": "admin",
+            "credentials": [{"accessKey": "bas-admin", "secretKey": "${S3_ADMIN_SECRET_KEY:?run setup_env first}"}],
+            "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+          },
+          {
+            "name": "api",
+            "credentials": [{"accessKey": "bas-api", "secretKey": "${S3_SECRET_KEY:?run setup_env first}"}],
+            "actions": ["Read:boxing-media", "Write:boxing-media", "List:boxing-media", "Tagging:boxing-media"]
+          }
+        ]
+      }
+
+volumes:
+  db-data:
+  valkey-data:
+  seaweedfs-data:
