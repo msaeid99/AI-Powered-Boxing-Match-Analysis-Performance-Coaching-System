@@ -2,12 +2,12 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
-    JSON,
     Index,
     Integer,
     String,
@@ -31,9 +31,30 @@ class UserRow(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str]
     role: Mapped[str] = mapped_column(String(10))
+    display_name: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class RefreshTokenRow(Base):
+    """Lets a user stay logged in. Every use replaces the token with a new one of
+    the same family (one family = one login on one device)."""
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            "users.id", name="fk_refresh_tokens_user_id_users", ondelete="CASCADE"
+        ),
+        index=True,
+    )
+    family_id: Mapped[uuid.UUID] = mapped_column(index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class MatchRow(Base):
@@ -127,9 +148,7 @@ class RoundRow(Base):
 
     __tablename__ = "match_rounds"
     __table_args__ = (
-        CheckConstraint(
-            "round_number BETWEEN 1 AND 12", name="ck_match_rounds_number"
-        ),
+        CheckConstraint("round_number BETWEEN 1 AND 12", name="ck_match_rounds_number"),
         CheckConstraint(
             "start_ms >= 0 AND end_ms > start_ms", name="ck_match_rounds_times"
         ),
@@ -192,9 +211,7 @@ class VideoRow(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     match_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey(
-            "matches.id", name="fk_videos_match_id_matches", ondelete="CASCADE"
-        )
+        ForeignKey("matches.id", name="fk_videos_match_id_matches", ondelete="CASCADE")
     )
     kind: Mapped[str] = mapped_column(String(10), default="original")
     filename: Mapped[str] = mapped_column(String(255))
@@ -322,9 +339,7 @@ class EventRow(Base):
     other columns are copies used for filtering."""
 
     __tablename__ = "ai_events"
-    __table_args__ = (
-        Index("ix_ai_events_job_peak", "job_id", "peak_ms", "event_id"),
-    )
+    __table_args__ = (Index("ix_ai_events_job_peak", "job_id", "peak_ms", "event_id"),)
 
     event_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     job_id: Mapped[uuid.UUID] = _of_job("ai_events")

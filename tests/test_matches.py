@@ -33,7 +33,10 @@ def test_create_and_get(client, owner):
     assert created["title"] == "Final"
     assert created["status"] == "created"
     assert created["rounds"] == []
-    assert [(p["player_id"], p["corner"], p["display_name"]) for p in created["participants"]] == [
+    assert [
+        (p["player_id"], p["corner"], p["display_name"])
+        for p in created["participants"]
+    ] == [
         ("P1", "red", "Ali"),
         ("P2", "blue", "Omar"),
     ]
@@ -79,7 +82,7 @@ def test_pages_have_no_missing_or_repeated_matches(client, owner):
     ids = [new_match(client, owner, title=f"M{i}")["id"] for i in range(5)]
     # Set the times ourselves: some at exactly the same moment, which really
     # happens on Windows, with a page ending in the middle of a pair.
-    minutes = dict(zip(ids, [0, 0, 1, 1, 2]))
+    minutes = dict(zip(ids, [0, 0, 1, 1, 2], strict=True))
     with client.new_session() as db:
         for match_id, minute in minutes.items():
             db.get(MatchRow, uuid.UUID(match_id)).created_at = datetime(
@@ -115,7 +118,9 @@ def test_bad_cursor(client, owner, cursor):
 
 def test_limit_is_checked(client, owner):
     for limit in (0, 101):
-        assert client.get(URL, params={"limit": limit}, headers=owner).status_code == 422
+        assert (
+            client.get(URL, params={"limit": limit}, headers=owner).status_code == 422
+        )
 
 
 # ---------- delete ----------
@@ -145,8 +150,15 @@ def test_rounds_are_saved_and_replaced(client, owner):
     assert r.status_code == 200, r.text
     assert r.json()["rounds"][0] == {**first[0], "source": "manual"}
 
-    second = [rnd(1, 5_000, 185_000), rnd(2, 185_000, 300_000), rnd(3, 400_000, 500_000)]
-    assert client.put(f"{url}/rounds", json={"rounds": second}, headers=owner).status_code == 200
+    second = [
+        rnd(1, 5_000, 185_000),
+        rnd(2, 185_000, 300_000),
+        rnd(3, 400_000, 500_000),
+    ]
+    assert (
+        client.put(f"{url}/rounds", json={"rounds": second}, headers=owner).status_code
+        == 200
+    )
     saved = client.get(url, headers=owner).json()["rounds"]
     assert saved == [{**x, "source": "manual"} for x in second]
 
@@ -167,7 +179,10 @@ def test_rounds_are_saved_and_replaced(client, owner):
 def test_bad_rounds_are_rejected_and_old_ones_kept(client, owner, rounds):
     url = f"{URL}/{new_match(client, owner)['id']}"
     client.put(f"{url}/rounds", json={"rounds": [rnd(1, 0, 50)]}, headers=owner)
-    assert client.put(f"{url}/rounds", json={"rounds": rounds}, headers=owner).status_code == 422
+    assert (
+        client.put(f"{url}/rounds", json={"rounds": rounds}, headers=owner).status_code
+        == 422
+    )
     assert len(client.get(url, headers=owner).json()["rounds"]) == 1
 
 
@@ -192,7 +207,13 @@ def test_seeds_are_saved_and_replaced(client, owner):
 
 @pytest.mark.parametrize(
     "seeds",
-    [[], [seed("P1", x=1.01)], [seed("P1", y=-0.1)], [seed("P3")], [seed("P1"), seed("P1")]],
+    [
+        [],
+        [seed("P1", x=1.01)],
+        [seed("P1", y=-0.1)],
+        [seed("P3")],
+        [seed("P1"), seed("P1")],
+    ],
 )
 def test_bad_seeds_are_rejected(client, owner, seeds):
     url = f"{URL}/{new_match(client, owner)['id']}/identity-seeds"
@@ -207,8 +228,18 @@ def test_other_user_gets_404_everywhere(client, owner, other):
     assert client.get(URL, headers=other).json()["items"] == []
     assert client.get(url, headers=other).status_code == 404
     assert client.delete(url, headers=other).status_code == 404
-    assert client.put(f"{url}/rounds", json={"rounds": [rnd(1, 0, 9)]}, headers=other).status_code == 404
-    assert client.put(f"{url}/identity-seeds", json={"seeds": [seed("P1")]}, headers=other).status_code == 404
+    assert (
+        client.put(
+            f"{url}/rounds", json={"rounds": [rnd(1, 0, 9)]}, headers=other
+        ).status_code
+        == 404
+    )
+    assert (
+        client.put(
+            f"{url}/identity-seeds", json={"seeds": [seed("P1")]}, headers=other
+        ).status_code
+        == 404
+    )
     assert client.get(f"{url}/identity-seeds", headers=other).status_code == 404
     # nothing changed for the owner
     assert client.get(url, headers=owner).json()["rounds"] == []

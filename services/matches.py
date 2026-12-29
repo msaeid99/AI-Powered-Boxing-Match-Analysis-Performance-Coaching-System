@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from errors import AppError
 from models import MatchRow, ParticipantRow, RoundRow
 from repositories import matches as repo
-from schemas import MatchCreate, RoundsIn, SeedOut, SeedsIn
+from schemas import MatchCreate, RoundsIn, SeedIn, SeedOut, SeedsIn
 from services import jobs
 
 CORNERS = {"P1": "red", "P2": "blue"}
@@ -27,7 +27,9 @@ def _decode_cursor(cursor: str) -> tuple[datetime, UUID]:
         created_at, match_id = raw.split("|")
         return datetime.fromisoformat(created_at), UUID(match_id)
     except (binascii.Error, ValueError):
-        raise AppError(400, "invalid_cursor", "Start again from the first page")
+        raise AppError(
+            400, "invalid_cursor", "Start again from the first page"
+        ) from None
 
 
 def get_match(
@@ -96,7 +98,7 @@ def replace_seeds(
     db: Session, match_id: UUID, owner_id: UUID, data: SeedsIn
 ) -> list[SeedOut]:
     row = get_match(db, match_id, owner_id, lock=True)
-    seeds = {s.player_id: s for s in data.seeds}
+    seeds: dict[str, SeedIn] = {s.player_id: s for s in data.seeds}
     for participant in row.participants:
         seed = seeds.get(participant.player_id)
         participant.seed_timestamp_ms = seed.timestamp_ms if seed else None
@@ -108,11 +110,13 @@ def replace_seeds(
 
 def read_seeds(row: MatchRow) -> list[SeedOut]:
     return [
-        SeedOut(
-            player_id=p.player_id,
-            timestamp_ms=p.seed_timestamp_ms,
-            x_norm=p.seed_x_norm,
-            y_norm=p.seed_y_norm,
+        SeedOut.model_validate(
+            {
+                "player_id": p.player_id,
+                "timestamp_ms": p.seed_timestamp_ms,
+                "x_norm": p.seed_x_norm,
+                "y_norm": p.seed_y_norm,
+            }
         )
         for p in row.participants
         if p.seed_timestamp_ms is not None

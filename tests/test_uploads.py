@@ -76,7 +76,9 @@ def send(client, headers, upload_id, data, numbers):
     etags = []
     for part in r.json()["parts"]:
         n = part["part_number"]
-        put = httpx.put(part["url"], content=data[(n - 1) * PART : n * PART], timeout=60)
+        put = httpx.put(
+            part["url"], content=data[(n - 1) * PART : n * PART], timeout=60
+        )
         assert put.status_code == 200, put.text
         etags.append({"part_number": n, "etag": put.headers["etag"]})
     return etags

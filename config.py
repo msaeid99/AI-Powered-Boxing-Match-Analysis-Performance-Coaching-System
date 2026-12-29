@@ -27,6 +27,13 @@ if JWT_SECRET == "CHANGE_ME" or len(JWT_SECRET) < 32:
 
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_MINUTES = int(os.environ.get("ACCESS_TOKEN_MINUTES", "15"))
+REFRESH_TOKEN_DAYS = 14
+
+# How many requests are allowed in one minute.
+LOGINS_PER_MINUTE = 5  # for one email from one address
+LOGINS_PER_ADDRESS = 60  # for all emails from one address
+REGISTRATIONS_PER_MINUTE = 3  # from one address
+REQUESTS_PER_MINUTE = 300  # for one logged-in user
 
 # Web addresses allowed to call the API from a browser (comma separated).
 CORS_ORIGINS = [

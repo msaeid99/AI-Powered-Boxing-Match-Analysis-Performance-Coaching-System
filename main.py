@@ -22,6 +22,7 @@ app.add_middleware(
     allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 install_error_handlers(app)
 
@@ -35,6 +36,4 @@ for router in (
     results.router,
     scoring.router,
 ):
-    app.include_router(
-        router, prefix="/api/v1", responses={422: {"model": Problem}}
-    )
+    app.include_router(router, prefix="/api/v1", responses={422: {"model": Problem}})

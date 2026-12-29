@@ -10,12 +10,13 @@ The server and the worker must be running. Ctrl + C stops watching, not the job.
 """
 
 import argparse
-import getpass
 import sys
 import time
 import uuid
 
 import httpx
+
+from scripts.api_client import log_in
 
 ACTIVE = ("queued", "running", "retry_scheduled")
 
@@ -75,11 +76,7 @@ def main() -> None:
     args = parser.parse_args()
     rounds = read_rounds(args.rounds) if args.rounds else None
 
-    email = args.email or input("Email: ")
-    password = getpass.getpass("Password (not shown while you type): ")
-    api = httpx.Client(base_url=f"{args.api}/api/v1", timeout=30)
-    login = check(api.post("/auth/login", json={"email": email, "password": password}))
-    api.headers["Authorization"] = f"Bearer {login['access_token']}"
+    api = log_in(args.api, args.email)
 
     if args.match:
         match = check(api.get(f"/matches/{args.match}"))
@@ -91,7 +88,9 @@ def main() -> None:
 
     rerun = None
     if rounds:
-        saved = check(api.put(f"/matches/{match['id']}/rounds", json={"rounds": rounds}))
+        saved = check(
+            api.put(f"/matches/{match['id']}/rounds", json={"rounds": rounds})
+        )
         rerun = saved["rerun_job_id"]
 
     job = check(api.get(f"/jobs/{rerun}")) if rerun else match["latest_job"]

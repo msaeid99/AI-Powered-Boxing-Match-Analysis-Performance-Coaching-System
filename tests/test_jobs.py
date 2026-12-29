@@ -92,7 +92,9 @@ def test_start_rules(client, owner, video, queue):
     again = start(client, owner, video, key="same-key-1")
     assert again.json()["id"] == first.json()["id"]
     assert len(queue.sent) == 1  # the repeated request started nothing
-    other = start(client, owner, video, key="same-key-1", options={"render_video": False})
+    other = start(
+        client, owner, video, key="same-key-1", options={"render_video": False}
+    )
     assert code(other) == (409, "idempotency_key_reused")
     assert code(start(client, owner, video)) == (409, "job_already_active")
     unknown = (video[0], str(uuid.uuid4()))

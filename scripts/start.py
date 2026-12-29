@@ -33,12 +33,14 @@ def port_is_used() -> bool:
 
 def main() -> None:
     python = [sys.executable, "-m"]
+    step("Settings", [*python, "scripts.setup_env"], "See above.")
     step(
         "Docker services",
         ["docker", "compose", "up", "-d", "--wait"],
         "Open Docker Desktop and wait for 'Engine running', then try again.",
     )
     step("Database tables", [*python, "alembic", "upgrade", "head"], "See above.")
+    step("Worker database user", [*python, "scripts.setup_worker_user"], "See above.")
     step("Video storage", [*python, "scripts.setup_storage"], "See above.")
 
     print("\n== Worker", flush=True)

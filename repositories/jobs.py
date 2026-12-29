@@ -62,9 +62,7 @@ def latest_with_results(db: Session, match_id: UUID) -> JobRow | None:
 
 def find_by_key(db: Session, match_id: UUID, key: str) -> JobRow | None:
     return db.scalar(
-        select(JobRow).where(
-            JobRow.match_id == match_id, JobRow.idempotency_key == key
-        )
+        select(JobRow).where(JobRow.match_id == match_id, JobRow.idempotency_key == key)
     )
 
 

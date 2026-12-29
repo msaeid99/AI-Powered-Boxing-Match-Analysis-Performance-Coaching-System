@@ -26,7 +26,7 @@ def save_results(ctx) -> dict:
         where = problem["loc"] if isinstance(problem, dict) else problem
         raise StageError(
             "CONTRACT_VIOLATION", f"The results have a wrong format at {where}"[:300]
-        )
+        ) from exc
 
     document = results.model_dump(mode="json")
     with ctx.my_job() as (session, job):
@@ -47,7 +47,7 @@ def save_results(ctx) -> dict:
                         "outcome": e.outcome,
                         "document": d,
                     }
-                    for e, d in zip(results.events, document["events"])
+                    for e, d in zip(results.events, document["events"], strict=True)
                 ],
             )
         for a in document["ai_round_assessments"]:

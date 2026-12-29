@@ -1,9 +1,9 @@
 """The rules for analysis jobs: which state may follow which, and who decides.
 
-    queued -> running -> succeeded
-                      -> failed           (retry by the user -> queued)
-                      -> retry_scheduled  (temporary problem -> running)
-    queued, running, retry_scheduled -> canceled
+queued -> running -> succeeded
+                  -> failed           (retry by the user -> queued)
+                  -> retry_scheduled  (temporary problem -> running)
+queued, running, retry_scheduled -> canceled
 """
 
 import logging
@@ -28,7 +28,7 @@ MAX_ATTEMPTS = 3
 SILENT_AFTER = timedelta(minutes=5)
 MESSAGE_LOST_AFTER = timedelta(hours=1)
 
-ALLOWED = {
+ALLOWED: dict[str, set[str]] = {
     "queued": {"running", "canceled", "failed"},
     "running": {"succeeded", "failed", "retry_scheduled", "canceled"},
     "retry_scheduled": {"running", "canceled", "failed"},
@@ -54,7 +54,7 @@ def transition(db: Session, job: JobRow, to: str) -> None:
         raise ValueError(f"A job cannot go from {job.status} to {to}")
     job.status = to
     if to in MATCH_STATUS:
-        match = db.get(MatchRow, job.match_id)
+        match = db.get_one(MatchRow, job.match_id)
         match.status = MATCH_STATUS[to]
         if to in ("failed", "canceled") and repo.latest_with_results(db, match.id):
             match.status = "analyzed"  # the earlier results are still there
@@ -78,9 +78,7 @@ def wait_in_queue(
 
 
 def _already_active() -> AppError:
-    return AppError(
-        409, "job_already_active", "This match is already being analyzed"
-    )
+    return AppError(409, "job_already_active", "This match is already being analyzed")
 
 
 def _send_or_fail(db: Session, job: JobRow, message: tuple) -> JobRow:
@@ -88,13 +86,13 @@ def _send_or_fail(db: Session, job: JobRow, message: tuple) -> JobRow:
         dispatcher.send(*message)
     except Exception:
         logger.exception("The job queue did not accept a job")
-        job = repo.lock_job(db, job.id)
+        job = repo.lock_job(db, job.id) or job
         if job.status == "queued":
             transition(db, job, "failed")
             job.error_code = "QUEUE_UNAVAILABLE"
             job.error_detail = "The job queue is not running"
         db.commit()
-        raise AppError(503, "queue_unavailable", "Try again in a few minutes")
+        raise AppError(503, "queue_unavailable", "Try again in a few minutes") from None
     return job
 
 
@@ -120,7 +118,7 @@ def create(
         try:
             db.add(job)
             db.flush()
-            db.get(MatchRow, match_id).status = MATCH_STATUS["queued"]
+            db.get_one(MatchRow, match_id).status = MATCH_STATUS["queued"]
             message = wait_in_queue(db, job)
             db.commit()
         except IntegrityError:
@@ -128,7 +126,7 @@ def create(
             db.rollback()
             earlier = repo.find_by_key(db, match_id, key)
             if earlier is None:
-                raise _already_active()
+                raise _already_active() from None
         else:
             return _send_or_fail(db, job, message)
     if any(getattr(earlier, k) != v for k, v in wanted.items()):
@@ -213,7 +211,7 @@ def _start_rerun(db: Session, source: JobRow) -> tuple[JobRow, tuple]:
                 )
             )
     db.flush()
-    db.get(MatchRow, job.match_id).status = MATCH_STATUS["queued"]
+    db.get_one(MatchRow, job.match_id).status = MATCH_STATUS["queued"]
     return job, wait_in_queue(db, job)
 
 
@@ -241,7 +239,7 @@ def finish(db: Session, job: JobRow, to: str) -> tuple | None:
     if to != "succeeded" and job.kind == "post_rerun":
         return None  # do not repeat a rerun that fails or that the user stopped
     db.flush()
-    match = db.get(MatchRow, job.match_id)
+    match = db.get_one(MatchRow, job.match_id)
     source = repo.latest_with_results(db, match.id)
     if match.deleted_at or not source or source.inputs_version == match.inputs_version:
         return None
@@ -261,7 +259,7 @@ def retry(db: Session, job_id: UUID, owner_id: UUID) -> JobRow:
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise _already_active()
+        raise _already_active() from None
     message = wait_in_queue(db, job)
     db.commit()
     return _send_or_fail(db, job, message)
@@ -287,7 +285,7 @@ def rescue_stuck(db: Session) -> int:
     count = 0
     for job_id in repo.stuck(db, *limits):
         job = repo.lock_job(db, job_id)
-        if job_id not in repo.stuck(db, *limits):
+        if job is None or job_id not in repo.stuck(db, *limits):
             db.rollback()  # it moved on while we were waiting for the lock
             continue
         count += 1

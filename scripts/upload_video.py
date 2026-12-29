@@ -6,7 +6,6 @@ Stop it with Ctrl + C, then run the command it printed: it continues where it wa
 """
 
 import argparse
-import getpass
 import sys
 import tempfile
 import time
@@ -15,6 +14,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import httpx
+
+from scripts.api_client import log_in
 
 TYPES = {".mp4": "video/mp4", ".mov": "video/quicktime"}
 
@@ -35,14 +36,7 @@ def main() -> None:
 
     if not args.file.is_file() or args.file.suffix.lower() not in TYPES:
         sys.exit("Give the path of an .mp4 or .mov file")
-    email = args.email or input("Email: ")
-    password = getpass.getpass("Password (not shown while you type): ")
-
-    api = httpx.Client(base_url=f"{args.api}/api/v1", timeout=60)
-    login = check(
-        api.post("/auth/login", json={"email": email, "password": password})
-    ).json()
-    api.headers["Authorization"] = f"Bearer {login['access_token']}"
+    api = log_in(args.api, args.email)
 
     match_id = args.match
     if not match_id:
@@ -101,6 +95,7 @@ def main() -> None:
                 if wait is None:
                     raise
                 time.sleep(wait)
+        raise AssertionError("not reachable")
 
     with ThreadPoolExecutor(3) as pool:  # three parts at the same time
         for i in range(0, len(missing), 6):
@@ -117,9 +112,7 @@ def main() -> None:
         api.post(
             f"{url}/complete",
             json={
-                "parts": [
-                    {"part_number": n, "etag": etags[n]} for n in sorted(etags)
-                ]
+                "parts": [{"part_number": n, "etag": etags[n]} for n in sorted(etags)]
             },
         )
     ).json()

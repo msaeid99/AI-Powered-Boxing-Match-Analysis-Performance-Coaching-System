@@ -282,7 +282,7 @@ def statistics(ctx) -> dict:
     pairs = [(0, p1["match"], p2["match"])]
     pairs += [(int(n), p1["by_round"][n], p2["by_round"][n]) for n in p1["by_round"]]
     for number, left, right in pairs:
-        for a, b in zip(left, right):
+        for a, b in zip(left, right, strict=False):
             missing = a["value"] is None or b["value"] is None
             comparisons.append(
                 {
@@ -400,7 +400,10 @@ ADVICE = {
 }
 NOTES = {
     "ar": ["بيانات تجريبية وليست تحليلاً حقيقياً.", "هذا التقرير مساعد للمدرب فقط."],
-    "en": ["Placeholder data, not a real analysis.", "This report only assists a coach."],
+    "en": [
+        "Placeholder data, not a real analysis.",
+        "This report only assists a coach.",
+    ],
 }
 
 

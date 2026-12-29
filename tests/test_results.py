@@ -14,7 +14,12 @@ ROUNDS = [
     {"round_number": 1, "start_ms": 0, "end_ms": 180_000},
     {"round_number": 2, "start_ms": 240_000, "end_ms": 420_000},
 ]
-DEDUCTION = {"event_type": "deduction", "player_id": "P1", "time_ms": 9, "points_deducted": 1}
+DEDUCTION = {
+    "event_type": "deduction",
+    "player_id": "P1",
+    "time_ms": 9,
+    "points_deducted": 1,
+}
 
 
 @pytest.fixture(autouse=True)
@@ -86,7 +91,9 @@ def test_events_pages_and_filters(client, owner, analyzed):
 
     seen, cursor = [], None
     while True:
-        page = read(client, owner, url, limit=30, **({"cursor": cursor} if cursor else {}))
+        page = read(
+            client, owner, url, limit=30, **({"cursor": cursor} if cursor else {})
+        )
         seen += page["items"]
         cursor = page["next_cursor"]
         if not cursor:
@@ -101,7 +108,10 @@ def test_events_pages_and_filters(client, owner, analyzed):
         assert got and got == [e for e in everything if e[name] == wanted], name
     bad = client.get(url, params={"punch_type": "kick"}, headers=owner)
     assert bad.status_code == 422
-    assert code(client.get(url, params={"cursor": "x"}, headers=owner)) == (400, "invalid_cursor")
+    assert code(client.get(url, params={"cursor": "x"}, headers=owner)) == (
+        400,
+        "invalid_cursor",
+    )
 
     combos = read(client, owner, url, include="combinations")["combinations"]
     by_id = {e["event_id"]: e for e in everything}
@@ -115,7 +125,11 @@ def test_statistics_agree_with_the_events(client, owner, analyzed):
     data = read(client, owner, f"{analyzed}/results/analytics")
     summary = read(client, owner, f"{analyzed}/results/summary")
     for i, player in enumerate(data["players"]):
-        mine = [e for e in events if e["player_id"] == player["player_id"] and e["event_type"] == "punch"]
+        mine = [
+            e
+            for e in events
+            if e["player_id"] == player["player_id"] and e["event_type"] == "punch"
+        ]
         match, rounds = player["match"], player["by_round"]
         assert len(match) == 25
         assert value(match, "M01") == len(mine)
@@ -155,7 +169,9 @@ def test_coach_report_points_to_real_moments(client, owner, analyzed):
     for player in ("P1", "P2"):
         ar = read(client, owner, url, player_id=player)
         en = read(client, owner, url, player_id=player, lang="en")
-        assert [i["rule_id"] for i in ar["items"]] == [i["rule_id"] for i in en["items"]]
+        assert [i["rule_id"] for i in ar["items"]] == [
+            i["rule_id"] for i in en["items"]
+        ]
         assert ar["items"]
         for item in ar["items"] + en["items"]:
             assert all(times[e["event_id"]] == e["time_ms"] for e in item["evidence"])
@@ -164,7 +180,9 @@ def test_coach_report_points_to_real_moments(client, owner, analyzed):
 
 def test_media_link(client, owner, analyzed):
     media = read(client, owner, f"{analyzed}/results/media")
-    assert "X-Amz-Signature" in media["original"] and "Expires=3600" in media["original"]
+    assert (
+        "X-Amz-Signature" in media["original"] and "Expires=3600" in media["original"]
+    )
     assert media["annotated"] is None
 
 
@@ -190,7 +208,9 @@ def test_wrong_format_saves_nothing(client, owner, video, queue, monkeypatch):
             assert session.query(table).count() == 0
 
 
-def test_a_new_analysis_does_not_mix_with_the_old_one(client, owner, video, analyzed, queue):
+def test_a_new_analysis_does_not_mix_with_the_old_one(
+    client, owner, video, analyzed, queue
+):
     url = f"{analyzed}/results/events"
     old = read(client, owner, url, limit=5)
     start(client, owner, video)
@@ -225,7 +245,9 @@ def test_new_rounds_repeat_only_the_last_stages(client, owner, video, analyzed, 
 
 
 @pytest.mark.parametrize("stage", ["S4", "S12"])
-def test_rounds_edited_during_the_analysis(client, owner, video, queue, monkeypatch, stage):
+def test_rounds_edited_during_the_analysis(
+    client, owner, video, queue, monkeypatch, stage
+):
     """Before or after S10 read the rounds: the final results have the new ones."""
     good, edited = stages.STAGES[stage], []
 
@@ -244,7 +266,9 @@ def test_rounds_edited_during_the_analysis(client, owner, video, queue, monkeypa
     assert read(client, owner, f"{API}/matches/{video[0]}")["status"] == "analyzed"
 
 
-def test_failed_rerun_keeps_the_old_results(client, owner, video, analyzed, queue, monkeypatch):
+def test_failed_rerun_keeps_the_old_results(
+    client, owner, video, analyzed, queue, monkeypatch
+):
     old = read(client, owner, f"{analyzed}/results/summary")["job_id"]
 
     def broken(ctx):
@@ -269,7 +293,10 @@ def test_three_levels_stay_separate(client, owner, analyzed, queue):
     ai = read(client, owner, f"{analyzed}/results/scoring")["ai_round_assessments"]
     url = f"{analyzed}/rounds/1"
     mine = {"score_p1": 9, "score_p2": 10, "notes": "close"}
-    assert client.put(f"{url}/judge-assessment", json=mine, headers=owner).status_code == 200
+    assert (
+        client.put(f"{url}/judge-assessment", json=mine, headers=owner).status_code
+        == 200
+    )
     mine["score_p1"] = 8
     client.put(f"{url}/judge-assessment", json=mine, headers=owner)
     for label in ("J1", "J2", "J1"):
@@ -303,11 +330,18 @@ def test_deduction(client, owner, analyzed, queue, monkeypatch):
     assert page["ai_round_assessments"][0]["review_required"] is True
     assert page["ai_round_assessments"][0]["suggested_score"] == {"P1": 10, "P2": 9}
     derived = page["derived_after_deductions"][0]
-    assert (derived["score_p1"], derived["score_p2"], derived["deducted_p1"]) == (9, 9, 1)
+    assert (derived["score_p1"], derived["score_p2"], derived["deducted_p1"]) == (
+        9,
+        9,
+        1,
+    )
     assert derived["disclaimer_code"] == "AI_ASSIST_NOT_OFFICIAL"
 
     event = f"{url}/{r.json()['id']}"
-    assert client.delete(event.replace("rounds/1", "rounds/2"), headers=owner).status_code == 404
+    assert (
+        client.delete(event.replace("rounds/1", "rounds/2"), headers=owner).status_code
+        == 404
+    )
     assert client.delete(event, headers=owner).status_code == 204
     queue.work()
     page = read(client, owner, f"{analyzed}/results/scoring")
@@ -326,12 +360,18 @@ def test_scoring_rules(client, owner, analyzed):
         assert put(*bad).status_code == 422, bad
     ok = {"score_p1": 10, "score_p2": 9}
     for number in (0, 4):
-        r = client.put(f"{analyzed}/rounds/{number}/judge-assessment", json=ok, headers=owner)
+        r = client.put(
+            f"{analyzed}/rounds/{number}/judge-assessment", json=ok, headers=owner
+        )
         assert code(r) == (422, "round_out_of_range")
-    label = client.put(f"{url}/official-score", json={**ok, "judge_label": "J6"}, headers=owner)
+    label = client.put(
+        f"{url}/official-score", json={**ok, "judge_label": "J6"}, headers=owner
+    )
     assert label.status_code == 422
     for change in ({"points_deducted": 0}, {"points_deducted": 3}, {"player_id": "P3"}):
-        r = client.post(f"{url}/officiating-events", json={**DEDUCTION, **change}, headers=owner)
+        r = client.post(
+            f"{url}/officiating-events", json={**DEDUCTION, **change}, headers=owner
+        )
         assert r.status_code == 422
 
 
@@ -342,7 +382,9 @@ def test_the_database_itself_refuses_wrong_scores(client, owner, analyzed):
         bad = {"match_id": match_id, "round_number": 1, "judge_user_id": user_id}
         with pytest.raises(IntegrityError):
             session.execute(
-                insert(models.JudgeAssessmentRow).values(**bad, score_p1=10, score_p2=10)
+                insert(models.JudgeAssessmentRow).values(
+                    **bad, score_p1=10, score_p2=10
+                )
             )
 
 
@@ -368,12 +410,28 @@ def test_athletes_cannot_enter_scores(client, queue):
 
 def test_other_users_get_404(client, owner, analyzed):
     other = register_and_login(client, "second@example.com")
-    for page in ("summary", "events", "analytics", "scoring", "media", "coaching-report?player_id=P1"):
-        assert client.get(f"{analyzed}/results/{page}", headers=other).status_code == 404
+    for page in (
+        "summary",
+        "events",
+        "analytics",
+        "scoring",
+        "media",
+        "coaching-report?player_id=P1",
+    ):
+        assert (
+            client.get(f"{analyzed}/results/{page}", headers=other).status_code == 404
+        )
     url = f"{analyzed}/rounds/1"
     ok = {"score_p1": 10, "score_p2": 9}
-    assert client.put(f"{url}/judge-assessment", json=ok, headers=other).status_code == 404
-    assert client.post(f"{url}/officiating-events", json=DEDUCTION, headers=other).status_code == 404
+    assert (
+        client.put(f"{url}/judge-assessment", json=ok, headers=other).status_code == 404
+    )
+    assert (
+        client.post(
+            f"{url}/officiating-events", json=DEDUCTION, headers=other
+        ).status_code
+        == 404
+    )
 
 
 def test_contract_catches_a_dangling_reference(client, owner, analyzed):

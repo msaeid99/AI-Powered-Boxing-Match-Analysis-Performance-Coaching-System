@@ -11,7 +11,9 @@ from services import jobs as service
 router = APIRouter(tags=["jobs"])
 
 
-@router.post("/matches/{match_id}/analysis-jobs", response_model=JobOut, status_code=202)
+@router.post(
+    "/matches/{match_id}/analysis-jobs", response_model=JobOut, status_code=202
+)
 def start_analysis(
     match_id: UUID,
     data: JobCreate,

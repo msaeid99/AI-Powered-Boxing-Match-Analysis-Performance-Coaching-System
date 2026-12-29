@@ -1,6 +1,6 @@
 # Boxing Analysis Backend (practice)
 
-Backend API for the AI-Powered Boxing Match Analysis System. It handles user accounts and matches, and it will later handle video upload, analysis jobs and results.
+Backend API for the AI-Powered Boxing Match Analysis System. It handles user accounts, matches, video upload, analysis jobs and results.
 
 ## Status
 
@@ -16,8 +16,9 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Job queue and worker: progress, cancel, retry, crash recovery | Done |
 | Analysis results | **Fake** (`stub-0.1.0`) until the AI stages are ready |
 | Results, scoring on three levels, coach report, recalculation after edits | Done |
-| Automated tests (138) | Done |
-| Refresh tokens, rate limits | Planned |
+| Refresh tokens, logout, profile, rate limits | Done |
+| A limited database user for the worker | Done |
+| Automated tests (166), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -45,24 +46,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
    ```
    uv run python -m scripts.setup_env
    ```
-4. Start the database, job queue and video storage:
+4. Open Docker Desktop, then start everything:
    ```
-   docker compose up -d --wait
+   uv run python -m scripts.start
    ```
-5. Create the tables and the video bucket:
-   ```
-   uv run alembic upgrade head
-   uv run python -m scripts.setup_storage
-   ```
-6. Run the server:
-   ```
-   uv run uvicorn main:app --reload
-   ```
-7. In a second terminal, run the worker, which does the analysis:
-   ```
-   uv run python -m scripts.run_worker
-   ```
-8. Open the API docs at http://localhost:8000/docs
+5. Open the API docs at http://localhost:8000/docs
 
 ## Endpoints
 
@@ -71,8 +59,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | GET | `/health` | No | Is the server alive? |
 | GET | `/ready` | No | Can the server reach its database, queue and storage? (503 with the names if not) |
 | POST | `/api/v1/auth/register` | No | Create an account (coach or athlete) |
-| POST | `/api/v1/auth/login` | No | Returns a 15-minute access token |
+| POST | `/api/v1/auth/login` | No | A 15-minute access token and a 14-day refresh token |
+| POST | `/api/v1/auth/refresh` | No | New tokens for a refresh token |
+| POST | `/api/v1/auth/logout` | No | End this login |
 | GET | `/api/v1/users/me` | Yes | The logged-in user |
+| PATCH | `/api/v1/users/me` | Yes | Change `display_name` or the password |
 | POST | `/api/v1/matches` | Yes | Create a match with its two boxers |
 | GET | `/api/v1/matches?limit=&cursor=` | Yes | Your matches, newest first, in pages |
 | GET | `/api/v1/matches/{id}` | Yes | One match, or 404 if it is not yours |
@@ -106,6 +97,18 @@ P1 is always the red corner and P2 is always blue.
 **Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text.
 
 In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, without the word "Bearer").
+
+## Staying logged in
+
+1. Login returns an `access_token` and a `refresh_token`. Send only the access token with normal requests.
+2. When a request answers `401`, send the refresh token to `/auth/refresh`, save **both** new tokens, and repeat the request.
+3. If refresh also answers `401`, show the login page.
+
+- **A refresh token works once.** If a used one comes back, somebody may have copied it, so that login ends (`token_reuse_detected`). The app must therefore send only one refresh request at a time.
+- The web app keeps both tokens in memory only, never in `localStorage`.
+- Changing the password ends every login. Access tokens that already exist still work for up to 15 minutes.
+
+**Limits per minute:** 5 logins for one email from one address, 3 registrations from one address, 300 requests for one user. Over the limit the answer is `429 rate_limited`, and the `Retry-After` header says how many seconds to wait.
 
 ## Uploading a video
 
@@ -174,6 +177,8 @@ uv run python -m scripts.start
 ```
 Run it again after every code update. It stops older workers first, because a worker keeps the code it started with.
 
+Its steps can also be run one by one: `docker compose up -d --wait`, `uv run alembic upgrade head`, `uv run python -m scripts.setup_worker_user`, `uv run python -m scripts.setup_storage`, `uv run uvicorn main:app --reload` and, in a second terminal, `uv run python -m scripts.run_worker`.
+
 ## Docker services
 
 | Service | Address | What it is for |
@@ -198,6 +203,19 @@ To run the same tests on PostgreSQL, set `TEST_DATABASE_URL` to an empty databas
 
 The tests use a temporary in-memory database and a test secret, so they never touch your real data or `.env`. Run them before every commit.
 
+### Checks on GitHub
+
+After every push, GitHub runs `.github/workflows/ci-python.yml`: style, types, migrations and all tests on PostgreSQL. The result is in the **Actions** tab. To run the same checks before a push:
+```
+uv run ruff format .
+uv run ruff check .
+uv run mypy .
+uv run python -m scripts.export_openapi
+uv run pytest
+```
+
+`openapi.json` is the exact description of the API, for the app developers. GitHub refuses a change of the API without an updated file.
+
 ## Database migrations
 
 ```
@@ -208,9 +226,14 @@ uv run alembic downgrade -1
 
 Always read a new migration file before applying it. It must not contain `drop_table` unless you mean it.
 
+A new table is closed to the worker. If the worker needs it, add it to `RIGHTS` in `scripts/setup_worker_user.py`.
+
 ## Security rules
 
-- Nobody can register as a `judge`, because judges will write official scores. To make one, change the role in the database, or set `ALLOW_JUDGE_SIGNUP=true` on a test machine only.
+- Nobody can register as a `judge`, because judges will write official scores. To make one: `uv run python -m scripts.set_role person@example.com judge`
+- The worker has its own database user. The database refuses if AI code tries to write judge scores, official scores or referee decisions, or to read accounts.
+- Refresh tokens are stored only as SHA-256 hashes.
+- If Valkey is down, login still works but the limits are off until it is back.
 - Error responses never repeat what the user sent, so passwords cannot leak through them.
 - Never commit `.env` or any secret. Only `.env.example` (fake values) goes into Git.
 - Passwords are stored only as Argon2id hashes and never returned by the API.
@@ -243,4 +266,6 @@ Always read a new migration file before applying it. It must not contain `drop_t
 | `tests/` | Automated tests |
 | `migrations/` | Alembic migrations |
 | `.env.example` | List of settings with fake values |
+| `openapi.json` | Description of the API, created by `scripts.export_openapi` |
+| `.github/workflows/` | The checks GitHub runs |
 | `.gitattributes` | Keeps line endings identical on Windows and Linux |

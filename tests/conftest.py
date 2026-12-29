@@ -30,6 +30,7 @@ import storage
 from db import Base
 from deps import get_db
 from main import app
+from services import ratelimit
 from worker import dispatcher, stages, tasks
 
 
@@ -63,6 +64,21 @@ def client():
     engine.dispose()
 
 
+@pytest.fixture(autouse=True)
+def counters(monkeypatch):
+    """Rate limits count here instead of in Valkey. Empty for every test."""
+    counts = {}
+
+    def count(key):
+        counts[key] = counts.get(key, 0) + 1
+        return counts[key], 42
+
+    monkeypatch.setattr(ratelimit, "_count", count)
+    # Tests register many accounts. test_sessions.py tests the real limits.
+    monkeypatch.setattr(config, "REGISTRATIONS_PER_MINUTE", 100)
+    return counts
+
+
 PASSWORD = "a-long-password-123"
 MATCH = {
     "title": "Final",
@@ -78,7 +94,8 @@ MATCH = {
 
 def register_and_login(client, email="omar@example.com", role="coach"):
     r = client.post(
-        "/api/v1/auth/register", json={"email": email, "password": PASSWORD, "role": role}
+        "/api/v1/auth/register",
+        json={"email": email, "password": PASSWORD, "role": role},
     )
     assert r.status_code == 201, r.text
     r = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
@@ -111,7 +128,9 @@ def queue(client, monkeypatch):
     monkeypatch.setattr(dispatcher, "send", fake.send)
     monkeypatch.setattr(db_module, "SessionLocal", client.new_session)
     monkeypatch.setattr(config, "STUB_STAGE_SECONDS", 0)
-    monkeypatch.setattr(storage, "write", lambda key, data, _: files.update({key: data}))
+    monkeypatch.setattr(
+        storage, "write", lambda key, data, _: files.update({key: data})
+    )
     monkeypatch.setattr(storage, "read", lambda key: files[key])
     monkeypatch.setitem(stages.STAGES, "S0", lambda ctx: {"duration_ms": 60_000})
     fake.files = files
@@ -126,7 +145,7 @@ def owner(client):
 @pytest.fixture()
 def video(client, owner):
     """A match that already has an uploaded video: (match_id, video_id)."""
-    match_id = client.post(f"/api/v1/matches", json=MATCH, headers=owner).json()["id"]
+    match_id = client.post("/api/v1/matches", json=MATCH, headers=owner).json()["id"]
     with client.new_session() as session:
         row = models.VideoRow(
             match_id=uuid.UUID(match_id), filename="v.mp4", content_type="video/mp4",

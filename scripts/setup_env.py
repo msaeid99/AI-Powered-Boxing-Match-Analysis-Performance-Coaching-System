@@ -27,6 +27,10 @@ def missing_settings(current: dict[str, str | None]) -> dict[str, str]:
             f"postgresql+psycopg://postgres:{password}@localhost:5432/bas"
         )
     wanted["POSTGRES_PASSWORD"] = password
+    # The worker's own database user (see scripts/setup_worker_user.py).
+    main_url = make_url(url or wanted["DATABASE_URL"])
+    worker_url = main_url.set(username="bas_worker", password=secrets.token_hex(24))
+    wanted["WORKER_DATABASE_URL"] = worker_url.render_as_string(hide_password=False)
     wanted["JWT_SECRET"] = secrets.token_hex(32)
     wanted["VALKEY_URL"] = "redis://localhost:6379/0"
     wanted["S3_ENDPOINT_URL"] = "http://localhost:8333"

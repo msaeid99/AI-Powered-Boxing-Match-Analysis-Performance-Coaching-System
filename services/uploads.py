@@ -138,7 +138,8 @@ def sign_parts(
 
 def state(db: Session, upload_id: UUID, owner_id: UUID) -> dict:
     upload = get(db, upload_id, owner_id)
-    uploaded, video = [], None
+    uploaded: list[dict] | None = None
+    video = None
     if upload.status == "active":
         uploaded = storage.list_parts(upload.storage_key, upload.storage_upload_id)
     elif upload.status == "completed":
@@ -197,11 +198,12 @@ def complete(
     db: Session, upload_id: UUID, owner_id: UUID, sent: list[FinishedPart]
 ) -> VideoRow:
     upload = get(db, upload_id, owner_id, lock=True)
-    if upload.status == "completed":
+    existing = repo.find_original(db, upload.match_id)
+    if existing and upload.status == "completed":
         # The first answer got lost on the way, so the browser asked again.
-        return repo.find_original(db, upload.match_id)
+        return existing
     _check_active(upload)
-    if repo.find_original(db, upload.match_id):
+    if existing:
         raise _already_has_video()
 
     arrived = storage.list_parts(upload.storage_key, upload.storage_upload_id)
@@ -236,13 +238,14 @@ def complete(
     )
     db.add(video)
     upload.status = "completed"
-    db.get(MatchRow, upload.match_id).status = "uploaded"
+    db.get_one(MatchRow, upload.match_id).status = "uploaded"
     try:
         db.commit()
     except IntegrityError:
         # Two different uploads for one match finished at the same moment.
         db.rollback()
-        raise _reject(db, get(db, upload_id, owner_id, lock=True), _already_has_video())
+        upload = get(db, upload_id, owner_id, lock=True)
+        raise _reject(db, upload, _already_has_video()) from None
     return video
 
 

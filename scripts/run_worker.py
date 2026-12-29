@@ -13,6 +13,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 MODULE = "worker.celery_app"
 CELERY = [sys.executable, "-m", "celery", "-A", MODULE]
 
@@ -36,16 +38,28 @@ def stop_old_workers() -> None:
         print("Could not look for older workers:", done.stderr.strip()[:300])
 
 
+def worker_settings() -> dict[str, str]:
+    """The worker logs in to the database as its own, limited user."""
+    load_dotenv()
+    url = os.environ.get("WORKER_DATABASE_URL")
+    if not url:
+        sys.exit("Run first: uv run python -m scripts.start")
+    return {**os.environ, "DATABASE_URL": url}
+
+
 def start_worker() -> list[subprocess.Popen]:
+    settings = worker_settings()
     stop_old_workers()
     schedule = Path(tempfile.gettempdir()) / "bas-celerybeat-schedule"
     return [
         # "solo" does one job at a time, and is the pool that works on Windows.
         subprocess.Popen(
-            [*CELERY, "worker", "-Q", "cpu,gpu", "--pool=solo", "--loglevel=INFO"]
+            [*CELERY, "worker", "-Q", "cpu,gpu", "--pool=solo", "--loglevel=INFO"],
+            env=settings,
         ),
         subprocess.Popen(
-            [*CELERY, "beat", "--loglevel=WARNING", "--schedule", str(schedule)]
+            [*CELERY, "beat", "--loglevel=WARNING", "--schedule", str(schedule)],
+            env=settings,
         ),
     ]
 

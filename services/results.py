@@ -32,7 +32,7 @@ def latest(
     job = jobs_repo.latest_with_results(db, match_id)
     if job is None:
         raise AppError(404, "results_not_ready", "This match has no results yet")
-    return match, job, db.get(ResultRow, job.id)
+    return match, job, db.get_one(ResultRow, job.id)
 
 
 def info(job: JobRow) -> dict:
@@ -68,10 +68,13 @@ def _decode_cursor(cursor: str, job_id: UUID) -> tuple[int, UUID]:
     try:
         raw = base64.b64decode(cursor, altchars=b"-_", validate=True).decode()
         job, peak_ms, event_id = raw.split("|")
-        job, position = UUID(job), (int(peak_ms), UUID(event_id))
+        same_job = UUID(job) == job_id
+        position = int(peak_ms), UUID(event_id)
     except (binascii.Error, ValueError):
-        raise AppError(400, "invalid_cursor", "Start again from the first page")
-    if job != job_id:
+        raise AppError(
+            400, "invalid_cursor", "Start again from the first page"
+        ) from None
+    if not same_job:
         raise AppError(
             409, "results_changed", "There are new results. Start from the first page"
         )
@@ -127,7 +130,7 @@ def coach_report(
 
 def media(db: Session, match_id: UUID, owner_id: UUID) -> dict:
     _, job, _ = latest(db, match_id, owner_id)
-    video = db.get(VideoRow, job.video_id)
+    video = db.get_one(VideoRow, job.video_id)
     return {
         **info(job),
         "original": storage.public_link(video.storage_key, MEDIA_SECONDS),

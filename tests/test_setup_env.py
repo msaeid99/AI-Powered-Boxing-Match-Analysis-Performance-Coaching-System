@@ -32,3 +32,9 @@ def test_creates_a_complete_file_from_nothing(tmp_path, monkeypatch):
     values = dotenv_values(run(tmp_path, monkeypatch, None))
     assert values["POSTGRES_PASSWORD"] in values["DATABASE_URL"]
     assert len(values["JWT_SECRET"]) >= 32
+
+
+def test_the_worker_gets_its_own_user(tmp_path, monkeypatch):
+    values = dotenv_values(run(tmp_path, monkeypatch, None))
+    assert "//bas_worker:" in values["WORKER_DATABASE_URL"]
+    assert values["POSTGRES_PASSWORD"] not in values["WORKER_DATABASE_URL"]

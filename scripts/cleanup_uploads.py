@@ -1,6 +1,6 @@
 """Cancels uploads that nobody finished within 24 hours, to free their space.
 
-    uv run python -m scripts.cleanup_uploads
+uv run python -m scripts.cleanup_uploads
 """
 
 from db import SessionLocal

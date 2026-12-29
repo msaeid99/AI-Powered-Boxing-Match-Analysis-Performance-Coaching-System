@@ -35,15 +35,24 @@ class Problem(BaseModel):
 class AppError(Exception):
     """Raise this anywhere in the code to return a clean error response."""
 
-    def __init__(self, status: int, code: str, detail: str):
+    def __init__(
+        self, status: int, code: str, detail: str, headers: dict | None = None
+    ):
         super().__init__(detail)
         self.status = status
         self.code = code
         self.detail = detail
+        self.headers = headers
 
 
-def _response(request: Request, status: int, code: str, detail: str,
-              errors: list | None = None, headers=None) -> JSONResponse:
+def _response(
+    request: Request,
+    status: int,
+    code: str,
+    detail: str,
+    errors: list | None = None,
+    headers=None,
+) -> JSONResponse:
     problem = Problem(
         title=HTTPStatus(status).phrase,
         status=status,
@@ -63,7 +72,7 @@ def _response(request: Request, status: int, code: str, detail: str,
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error(request: Request, exc: AppError):
-        return _response(request, exc.status, exc.code, exc.detail)
+        return _response(request, exc.status, exc.code, exc.detail, headers=exc.headers)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

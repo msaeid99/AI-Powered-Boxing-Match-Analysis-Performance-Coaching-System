@@ -58,7 +58,9 @@ def check_video(ctx) -> dict:
     try:
         result = subprocess.run(command, capture_output=True, timeout=120)
     except subprocess.TimeoutExpired:
-        raise StageError("TIMEOUT", "Reading the video took too long", temporary=True)
+        raise StageError(
+            "TIMEOUT", "Reading the video took too long", temporary=True
+        ) from None
     text = result.stderr.decode(errors="replace")
     length = re.search(r"Duration: (\d+):(\d\d):(\d\d)\.(\d\d)", text)
     picture = re.search(r"Video: (\w+).*?, (\d{2,5})x(\d{2,5})", text)

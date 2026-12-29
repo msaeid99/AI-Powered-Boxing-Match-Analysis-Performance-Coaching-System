@@ -1,4 +1,7 @@
+import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
 import jwt
 from pwdlib import PasswordHash
@@ -25,6 +28,8 @@ def create_access_token(user_id: str, role: str) -> str:
     payload = {
         "sub": user_id,
         "role": role,
+        "typ": "access",
+        "jti": str(uuid4()),
         "iat": now,
         "exp": now + timedelta(minutes=ACCESS_TOKEN_MINUTES),
     }
@@ -33,9 +38,23 @@ def create_access_token(user_id: str, role: str) -> str:
 
 def decode_access_token(token: str) -> dict:
     # A token without "exp" or "sub" is rejected instead of being accepted forever.
-    return jwt.decode(
+    payload = jwt.decode(
         token,
         JWT_SECRET,
         algorithms=[JWT_ALGORITHM],
-        options={"require": ["exp", "sub"]},
+        leeway=30,  # seconds, for clocks that differ a little
+        options={"require": ["exp", "iat", "sub"]},
     )
+    if payload.get("typ") != "access":
+        raise jwt.InvalidTokenError("not an access token")
+    return payload
+
+
+def new_refresh_token() -> str:
+    return secrets.token_urlsafe(32)  # 256 random bits
+
+
+def hash_refresh_token(token: str) -> str:
+    """The database keeps only this. A fast hash is fine here: unlike a password,
+    the token is too random to guess."""
+    return hashlib.sha256(token.encode()).hexdigest()

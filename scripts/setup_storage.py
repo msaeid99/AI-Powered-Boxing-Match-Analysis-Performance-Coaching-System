@@ -1,6 +1,6 @@
 """Creates the video bucket and lets the web app upload to it. Safe to run again.
 
-    uv run python -m scripts.setup_storage
+uv run python -m scripts.setup_storage
 """
 
 import os

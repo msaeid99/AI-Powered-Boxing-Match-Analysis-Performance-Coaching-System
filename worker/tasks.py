@@ -78,7 +78,7 @@ class Context:
         """What people entered: rounds and referee events. Also notes which edits
         are included, so a later edit is noticed."""
         with self.my_job() as (session, job):
-            match = session.get(MatchRow, job.match_id)
+            match = session.get_one(MatchRow, job.match_id)
             job.inputs_version = match.inputs_version
             referee = session.scalars(
                 select(OfficiatingEventRow).where(
@@ -104,7 +104,10 @@ class Context:
 
     def output_of(self, stage: str) -> dict:
         """The saved result of an earlier stage."""
-        return json.loads(storage.read(self.finished[stage]))
+        data = storage.read(self.finished[stage])
+        if data is None:
+            raise FileNotFoundError(f"The saved output of {stage} is gone")
+        return json.loads(data)
 
 
 class Heartbeat(threading.Thread):
@@ -156,7 +159,7 @@ def _take(job_id: UUID, token: UUID) -> Context | None:
         context = Context(
             job_id=job.id,
             match_id=job.match_id,
-            video_key=session.get(VideoRow, job.video_id).storage_key,
+            video_key=session.get_one(VideoRow, job.video_id).storage_key,
             token=job.run_token,
             render_video=job.render_video,
             finished=repo.finished_stages(session, job.id),

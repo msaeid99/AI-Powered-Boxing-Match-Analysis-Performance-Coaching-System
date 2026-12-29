@@ -1,10 +1,18 @@
 """The shape of the data going in and out of the API."""
 
 from datetime import date, datetime
+from itertools import pairwise
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 import contracts
 
@@ -12,6 +20,11 @@ PlayerId = Literal["P1", "P2"]
 RulesetId = Literal["iba_tcr_2026_04_15", "world_boxing_cr"]
 # Milliseconds from the start of the video (at most 24 hours).
 Millis = Annotated[int, Field(ge=0, le=86_400_000)]
+
+
+DisplayName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
 
 
 class Input(BaseModel):
@@ -31,11 +44,21 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)
     role: Literal["coach", "judge", "athlete"]
+    display_name: DisplayName | None = None
+
+
+class UserChange(Input):
+    """Send only what should change."""
+
+    display_name: DisplayName | None = None
+    current_password: str | None = Field(default=None, max_length=128)
+    new_password: str | None = Field(default=None, min_length=10, max_length=128)
 
 
 class UserOut(Output):
     id: UUID
     email: EmailStr
+    display_name: str | None
     role: str
     created_at: datetime
 
@@ -46,8 +69,15 @@ class LoginIn(BaseModel):
     password: str = Field(max_length=128)
 
 
+class RefreshIn(BaseModel):
+    refresh_token: str = Field(min_length=1, max_length=200)
+
+
 class TokenOut(BaseModel):
     access_token: str
+    refresh_token: str = Field(
+        description="Send it to /auth/refresh for new tokens. It works only once"
+    )
     token_type: str = "bearer"
     expires_in: int = Field(description="Seconds until the token expires")
 
@@ -114,7 +144,7 @@ class RoundsIn(Input):
 
     @model_validator(mode="after")
     def in_order_without_overlap(self):
-        for before, after in zip(self.rounds, self.rounds[1:]):
+        for before, after in pairwise(self.rounds):
             if after.round_number <= before.round_number:
                 raise ValueError("rounds must be in order, each number once")
             if after.start_ms < before.end_ms:
