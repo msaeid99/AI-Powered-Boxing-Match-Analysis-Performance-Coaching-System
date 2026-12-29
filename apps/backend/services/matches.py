@@ -11,7 +11,7 @@ from errors import AppError
 from models import MatchRow, ParticipantRow, RoundRow
 from repositories import matches as repo
 from schemas import MatchCreate, RoundsIn, SeedIn, SeedOut, SeedsIn
-from services import jobs
+from services import athletes, jobs
 
 CORNERS = {"P1": "red", "P2": "blue"}
 
@@ -42,7 +42,29 @@ def get_match(
     return row
 
 
+def _check_athletes(db: Session, owner_id: UUID, ids: list[UUID | None]) -> None:
+    given = [i for i in ids if i]
+    for athlete_id in given:
+        athletes.get(db, athlete_id, owner_id)
+    if len(set(given)) != len(given):
+        raise AppError(422, "same_athlete_twice", "A boxer cannot fight himself")
+
+
+def link_athlete(
+    db: Session, match_id: UUID, owner_id: UUID, player_id: str, athlete_id: UUID | None
+) -> MatchRow:
+    row = get_match(db, match_id, owner_id, lock=True)
+    others = [p.athlete_id for p in row.participants if p.player_id != player_id]
+    _check_athletes(db, owner_id, [athlete_id, *others])
+    for participant in row.participants:
+        if participant.player_id == player_id:
+            participant.athlete_id = athlete_id
+    db.commit()
+    return row
+
+
 def create_match(db: Session, owner_id: UUID, data: MatchCreate) -> MatchRow:
+    _check_athletes(db, owner_id, [p.athlete_id for p in data.participants])
     row = MatchRow(
         **data.model_dump(exclude={"participants"}),
         owner_user_id=owner_id,

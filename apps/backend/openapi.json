@@ -285,6 +285,314 @@
         ]
       }
     },
+    "/api/v1/athletes": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "List Athletes",
+        "description": "In alphabetical order.",
+        "operationId": "list_athletes_api_v1_athletes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AthleteOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Athletes Api V1 Athletes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Create Athlete",
+        "operationId": "create_athlete_api_v1_athletes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/athletes/{athlete_id}": {
+      "patch": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Rename Athlete",
+        "operationId": "rename_athlete_api_v1_athletes__athlete_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Delete Athlete",
+        "description": "The matches stay, only without the connection to this athlete.",
+        "operationId": "delete_athlete_api_v1_athletes__athlete_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/history": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Athlete History",
+        "description": "One statistic (M01 to M25) in every analyzed match of this boxer, for a\nchart. Always show the warnings to the user.",
+        "operationId": "athlete_history_api_v1_athletes__athlete_id__history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          },
+          {
+            "name": "metric_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^M(0[1-9]|1\\d|2[0-5])$",
+              "examples": [
+                "M01"
+              ],
+              "title": "Metric Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/compare": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Compare Matches",
+        "description": "How the boxer changed from match a to match b. The same athlete must be\nconnected to both. Always show the warnings to the user.",
+        "operationId": "compare_matches_api_v1_matches_compare_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The earlier match",
+              "title": "A"
+            },
+            "description": "The earlier match"
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The later match",
+              "title": "B"
+            },
+            "description": "The later match"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/v1/matches": {
       "post": {
         "tags": [
@@ -632,6 +940,78 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SeedsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/participants/{player_id}/athlete": {
+      "put": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Link Athlete",
+        "description": "Says who this boxer is in your athletes list. Works before and after the\nanalysis.",
+        "operationId": "link_athlete_api_v1_matches__match_id__participants__player_id__athlete_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "P1",
+                "P2"
+              ],
+              "type": "string",
+              "title": "Player Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
                 }
               }
             }
@@ -1994,6 +2374,168 @@
         ],
         "title": "AnalyticsOut"
       },
+      "AnalyzedMatch": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id",
+            "description": "The side of this boxer in this match"
+          },
+          "metrics_catalog_version": {
+            "type": "string",
+            "title": "Metrics Catalog Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "match_id",
+          "title",
+          "match_date",
+          "created_at",
+          "player_id",
+          "metrics_catalog_version"
+        ],
+        "title": "AnalyzedMatch"
+      },
+      "AthleteChange": {
+        "properties": {
+          "athlete": {
+            "$ref": "#/components/schemas/AthleteOut"
+          },
+          "a": {
+            "$ref": "#/components/schemas/AnalyzedMatch"
+          },
+          "b": {
+            "$ref": "#/components/schemas/AnalyzedMatch"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricChange"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete",
+          "a",
+          "b",
+          "metrics"
+        ],
+        "title": "AthleteChange"
+      },
+      "AthleteIn": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "title": "AthleteIn"
+      },
+      "AthleteLink": {
+        "properties": {
+          "athlete_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Id",
+            "description": "null removes the connection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "athlete_id"
+        ],
+        "title": "AthleteLink"
+      },
+      "AthleteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "created_at"
+        ],
+        "title": "AthleteOut"
+      },
       "CoachItem": {
         "properties": {
           "item_id": {
@@ -2202,6 +2744,36 @@
           "end_time_ms"
         ],
         "title": "Combination"
+      },
+      "CompareOut": {
+        "properties": {
+          "athletes": {
+            "items": {
+              "$ref": "#/components/schemas/AthleteChange"
+            },
+            "type": "array",
+            "title": "Athletes",
+            "description": "One, or two if the same boxers met again"
+          },
+          "warnings": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "placeholder_data",
+                "different_pipelines",
+                "different_metric_definitions"
+              ]
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athletes",
+          "warnings"
+        ],
+        "title": "CompareOut"
       },
       "Comparison": {
         "properties": {
@@ -2706,6 +3278,150 @@
           "etag"
         ],
         "title": "FinishedPart"
+      },
+      "HistoryOut": {
+        "properties": {
+          "athlete": {
+            "$ref": "#/components/schemas/AthleteOut"
+          },
+          "metric_key": {
+            "type": "string",
+            "title": "Metric Key"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "Oldest match first"
+          },
+          "warnings": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "placeholder_data",
+                "different_pipelines",
+                "different_metric_definitions"
+              ]
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete",
+          "metric_key",
+          "unit",
+          "points",
+          "warnings"
+        ],
+        "title": "HistoryOut"
+      },
+      "HistoryPoint": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id",
+            "description": "The side of this boxer in this match"
+          },
+          "metrics_catalog_version": {
+            "type": "string",
+            "title": "Metrics Catalog Version"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "null when there was nothing to measure"
+          },
+          "sample_size": {
+            "type": "integer",
+            "title": "Sample Size"
+          },
+          "reliability": {
+            "type": "number",
+            "title": "Reliability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "match_id",
+          "title",
+          "match_date",
+          "created_at",
+          "player_id",
+          "metrics_catalog_version",
+          "value",
+          "sample_size",
+          "reliability"
+        ],
+        "title": "HistoryPoint"
       },
       "JobCreate": {
         "properties": {
@@ -3415,6 +4131,61 @@
         ],
         "title": "Metric"
       },
+      "MetricChange": {
+        "properties": {
+          "metric_key": {
+            "type": "string",
+            "title": "Metric Key"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff",
+            "description": "b minus a. null if one is missing, or if they are not comparable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric_key",
+          "unit",
+          "a",
+          "b",
+          "diff"
+        ],
+        "title": "MetricChange"
+      },
       "OfficialScoreIn": {
         "properties": {
           "score_p1": {
@@ -3744,6 +4515,19 @@
               }
             ],
             "title": "Stance Hint"
+          },
+          "athlete_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Id",
+            "description": "Who this is in your athletes list"
           }
         },
         "additionalProperties": false,
@@ -3786,6 +4570,18 @@
               }
             ],
             "title": "Stance Hint"
+          },
+          "athlete_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Id"
           }
         },
         "type": "object",
@@ -3793,7 +4589,8 @@
           "player_id",
           "corner",
           "display_name",
-          "stance_hint"
+          "stance_hint",
+          "athlete_id"
         ],
         "title": "ParticipantOut"
       },

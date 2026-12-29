@@ -156,6 +156,15 @@ def run(server: str, video: Path) -> None:
     expect(httpx.get(link, headers={"Range": "bytes=0-99"}, timeout=60), 206)
     ok("Read the results, both coach reports and the video link")
 
+    athlete = expect(api.post("/athletes", json={"display_name": "Red"}), 201).json()
+    link = {"athlete_id": athlete["id"]}
+    expect(api.put(f"{match}/participants/P1/athlete", json=link), 200)
+    history = f"/athletes/{athlete['id']}/history"
+    points = expect(api.get(history, params={"metric_key": "M01"}), 200).json()
+    if [p["match_id"] for p in points["points"]] != [match_id]:
+        raise Failed("The match is missing from the history of the boxer")
+    ok("Follow a boxer over his matches")
+
     first = f"{match}/rounds/1"
     score = {"score_p1": 10, "score_p2": 9}
     expect(api.put(f"{first}/judge-assessment", json=score), 200)
