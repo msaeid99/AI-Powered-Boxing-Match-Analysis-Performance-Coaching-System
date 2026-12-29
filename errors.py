@@ -7,10 +7,12 @@ Every error has a "code" the web and mobile apps can check, for example
 import logging
 from http import HTTPStatus
 
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DataError, InterfaceError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("bas")
@@ -92,6 +94,28 @@ def install_error_handlers(app: FastAPI) -> None:
         return _response(
             request, 422, "validation_error", "Some fields are not valid", errors
         )
+
+    @app.exception_handler(DataError)
+    async def impossible_value(request: Request, exc: DataError):
+        # For example a zero character inside a name, which PostgreSQL refuses.
+        logger.warning("The database refused a value on %s", request.url.path)
+        return _response(
+            request, 422, "validation_error", "A value has characters we cannot save"
+        )
+
+    async def service_down(request: Request, exc: Exception):
+        logger.error("Unreachable on %s: %s", request.url.path, type(exc).__name__)
+        return _response(
+            request,
+            503,
+            "service_unavailable",
+            "Try again in a minute",
+            headers={"Retry-After": "60"},
+        )
+
+    # The database or the video storage cannot be reached.
+    for error in (OperationalError, InterfaceError, BotoCoreError, ClientError):
+        app.add_exception_handler(error, service_down)
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):

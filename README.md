@@ -18,7 +18,7 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Results, scoring on three levels, coach report, recalculation after edits | Done |
 | Refresh tokens, logout, profile, rate limits | Done |
 | A limited database user for the worker | Done |
-| Automated tests (166), run by GitHub after every push | Done |
+| Automated tests (169), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -50,7 +50,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
    ```
    uv run python -m scripts.start
    ```
-5. Open the API docs at http://localhost:8000/docs
+5. In a second terminal, check that everything works (about a minute):
+   ```
+   uv run python -m scripts.check_all
+   ```
+6. Open the API docs at http://localhost:8000/docs
 
 ## Endpoints
 
@@ -94,7 +98,7 @@ P1 is always the red corner and P2 is always blue.
 
 **Pages:** the list returns `items` and `next_cursor`. Send `next_cursor` back as `?cursor=` to get the next page. `null` means it was the last page.
 
-**Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text.
+**Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text. `503 service_unavailable` means the database or storage is down for a moment: try again later.
 
 In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, without the word "Bearer").
 
@@ -177,7 +181,12 @@ uv run python -m scripts.start
 ```
 Run it again after every code update. It stops older workers first, because a worker keeps the code it started with.
 
-Its steps can also be run one by one: `docker compose up -d --wait`, `uv run alembic upgrade head`, `uv run python -m scripts.setup_worker_user`, `uv run python -m scripts.setup_storage`, `uv run uvicorn main:app --reload` and, in a second terminal, `uv run python -m scripts.run_worker`.
+Check the whole system, for example before a presentation. It uses its own account and test video:
+```
+uv run python -m scripts.check_all
+```
+
+The steps of `scripts.start` can also be run one by one: `docker compose up -d --wait`, `uv run alembic upgrade head`, `uv run python -m scripts.setup_worker_user`, `uv run python -m scripts.setup_storage`, `uv run uvicorn main:app --reload` and, in a second terminal, `uv run python -m scripts.run_worker`.
 
 ## Docker services
 
@@ -266,6 +275,7 @@ A new table is closed to the worker. If the worker needs it, add it to `RIGHTS` 
 | `tests/` | Automated tests |
 | `migrations/` | Alembic migrations |
 | `.env.example` | List of settings with fake values |
+| `DEMO.md` | What to show in a presentation |
 | `openapi.json` | Description of the API, created by `scripts.export_openapi` |
 | `.github/workflows/` | The checks GitHub runs |
 | `.gitattributes` | Keeps line endings identical on Windows and Linux |
