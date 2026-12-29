@@ -9,6 +9,7 @@ os.environ["VALKEY_URL"] = "redis://localhost:1/0"
 os.environ["S3_ENDPOINT_URL"] = "http://localhost:1"
 os.environ["S3_ACCESS_KEY"] = "test"
 os.environ["S3_SECRET_KEY"] = "test"
+os.environ.pop("S3_PUBLIC_ENDPOINT_URL", None)
 # Optional: run the same tests on a real PostgreSQL. Everything in that database
 # is erased, so its name must end in "_test".
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")
@@ -51,6 +52,7 @@ def client():
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
+        test_client.new_session = TestingSession
         yield test_client
     app.dependency_overrides.clear()
     engine.dispose()

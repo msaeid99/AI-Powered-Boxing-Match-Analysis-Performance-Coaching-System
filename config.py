@@ -45,3 +45,16 @@ S3_ENDPOINT_URL = _required("S3_ENDPOINT_URL")
 S3_ACCESS_KEY = _required("S3_ACCESS_KEY")
 S3_SECRET_KEY = _required("S3_SECRET_KEY")
 S3_BUCKET = "boxing-media"
+# The address browsers and phones use for storage. The same as above on your own
+# computer, but different once the server is online.
+S3_PUBLIC_ENDPOINT_URL = os.environ.get("S3_PUBLIC_ENDPOINT_URL") or S3_ENDPOINT_URL
+
+# Only the stub exists until the AI teams deliver their stages.
+PIPELINE_RELEASE = "stub-0.1.0"
+# How long each fake stage pretends to work.
+STUB_STAGE_SECONDS = float(os.environ.get("STUB_STAGE_SECONDS", "1"))
+
+UPLOAD_MAX_BYTES = 4 * 1024**3  # 4 GiB
+UPLOAD_PART_SIZE = 16 * 1024**2  # 16 MiB
+UPLOAD_LIFETIME_HOURS = 24  # an unfinished upload can be resumed for this long
+SIGNED_URL_SECONDS = 15 * 60

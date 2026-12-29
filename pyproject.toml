@@ -7,8 +7,10 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "boto3>=1.44.23",
+    "celery[redis]>=5.7.0",
     "email-validator>=2.4.0",
     "fastapi>=0.168.3",
+    "imageio-ffmpeg>=0.8.2",
     "psycopg[binary]>=3.3.10",
     "pwdlib[argon2]>=0.4.2",
     "pyjwt>=2.15.1",
@@ -21,6 +23,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "moto[server]>=5.2.7",
     "pytest>=8.0.0",
 ]
 

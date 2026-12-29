@@ -12,10 +12,12 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Match dates, participants, rounds, boxer seeds, soft delete, pagination | Done |
 | One error format (RFC 9457) with codes | Done |
 | Docker Compose: database, job queue, video storage | Done |
-| Automated tests (55) | Done |
+| Video upload in parts, with resume, and thumbnails | Done |
+| Job queue and worker: progress, cancel, retry, crash recovery | Done |
+| Analysis results | **Fake** (`stub-0.1.0`) until the AI stages are ready |
+| Automated tests (117) | Done |
 | Refresh tokens, rate limits | Planned |
-| Chunked video upload | Planned |
-| Analysis job queue, AI pipeline connection | Planned |
+| Real AI stages | Planned |
 | Results and scoring endpoints | Planned |
 
 ## Tech
@@ -56,7 +58,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
    ```
    uv run uvicorn main:app --reload
    ```
-7. Open the API docs at http://localhost:8000/docs
+7. In a second terminal, run the worker, which does the analysis:
+   ```
+   uv run python -m scripts.run_worker
+   ```
+8. Open the API docs at http://localhost:8000/docs
 
 ## Endpoints
 
@@ -73,6 +79,16 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | DELETE | `/api/v1/matches/{id}` | Yes | Soft delete: hidden, but still stored |
 | PUT | `/api/v1/matches/{id}/rounds` | Yes | Replace all round times (milliseconds) |
 | GET, PUT | `/api/v1/matches/{id}/identity-seeds` | Yes | Where each boxer is on a video frame (0 to 1) |
+| POST | `/api/v1/matches/{id}/uploads` | Yes | Start an upload (needs an `Idempotency-Key` header) |
+| POST | `/api/v1/uploads/{id}/parts:sign` | Yes | Links for up to 20 parts, valid 15 minutes |
+| GET | `/api/v1/uploads/{id}` | Yes | Which parts arrived, for resuming |
+| POST | `/api/v1/uploads/{id}/complete` | Yes | Join the parts into one video |
+| DELETE | `/api/v1/uploads/{id}` | Yes | Cancel an upload |
+| GET | `/api/v1/videos/{id}/thumbnail?timestamp_ms=` | Yes | One picture from the video, 640 pixels wide |
+| POST | `/api/v1/matches/{id}/analysis-jobs` | Yes | Start the analysis (needs an `Idempotency-Key` header) |
+| GET | `/api/v1/jobs/{id}` | Yes | Status, stage and progress. Ask every 5 seconds |
+| POST | `/api/v1/jobs/{id}/cancel` | Yes | Stop a job |
+| POST | `/api/v1/jobs/{id}/retry` | Yes | Continue a failed job |
 
 P1 is always the red corner and P2 is always blue.
 
@@ -81,6 +97,41 @@ P1 is always the red corner and P2 is always blue.
 **Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text.
 
 In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, without the word "Bearer").
+
+## Uploading a video
+
+The video goes straight from the browser to storage, in 16 MiB parts, and never through this server.
+
+1. Start the upload. Save the `upload_id` and use one `Idempotency-Key` per file.
+2. Ask for links with `parts:sign`, then `PUT` each part to its link. Keep the `ETag` header of every answer.
+3. Send all part numbers and ETags to `complete`.
+
+If the connection drops, `GET /uploads/{id}` lists the parts that arrived, so only the rest are sent. An unfinished upload can be resumed for 24 hours. The limit is one MP4 or MOV per match, up to 4 GiB.
+
+Try it with a real video:
+```
+uv run python -m scripts.upload_video "C:\path\to\video.mp4"
+```
+
+Free the space of unfinished uploads: `uv run python -m scripts.cleanup_uploads`
+
+## Analyzing a video
+
+The API only puts a job in the queue. The worker takes it and runs 16 stages, S0 to S15, in three groups: `ingest` (S0), `analyze` (S1 to S9 and S14) and `post` (S10 to S13 and S15).
+
+```
+queued -> running -> succeeded
+                  -> failed            (POST retry -> queued)
+                  -> retry_scheduled   (temporary problem, tried 3 times)
+queued, running, retry_scheduled -> canceled
+```
+
+- **Only S0 is real, and only checks that the video can be read.** The other 15 stages are fake: they wait a second and save a file marked `"stub": true`. A job whose `pipeline_release` starts with `stub` has no real results.
+- Each finished stage is saved, so a retry continues after the last one.
+- If a worker dies, its job is noticed after 5 minutes without a sign of life, and continues.
+- A match can have only one active job.
+
+An AI team adds its stage in `worker/stages.py` with a function that takes `ctx` and returns a `dict`. `ctx.report(0.5)` saves the progress and stops the work if the user canceled, so call it often.
 
 ## Docker services
 
@@ -144,7 +195,8 @@ Always read a new migration file before applying it. It must not contain `drop_t
 | `storage.py` | Video storage connection |
 | `queue_client.py` | Job queue connection |
 | `compose.yaml` | The Docker services |
-| `scripts/` | Setup commands |
+| `worker/` | The analysis: queue settings, stages, and what the worker does |
+| `scripts/` | Commands you run by hand |
 | `security.py` | Password hashing and tokens |
 | `tests/` | Automated tests |
 | `migrations/` | Alembic migrations |

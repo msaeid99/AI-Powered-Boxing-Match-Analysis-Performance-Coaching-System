@@ -175,8 +175,40 @@ class MatchSummary(Output):
     participants: list[ParticipantOut]
 
 
+class VideoOut(Output):
+    id: UUID
+    kind: str
+    filename: str
+    content_type: str
+    size_bytes: int
+    created_at: datetime
+
+
+class JobOut(Output):
+    id: UUID
+    match_id: UUID
+    video_id: UUID
+    status: Literal[
+        "queued", "running", "retry_scheduled", "succeeded", "failed", "canceled"
+    ]
+    stage: str | None = Field(description="S0 to S15")
+    progress: int = Field(description="0 to 100")
+    attempts: int
+    error_code: str | None
+    error_detail: str | None
+    cancel_requested: bool
+    pipeline_release: str = Field(
+        description='A name starting with "stub" means the results are not real'
+    )
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
 class MatchOut(MatchSummary):
     rounds: list[RoundOut]
+    videos: list[VideoOut]
+    latest_job: JobOut | None
 
 
 class MatchPage(BaseModel):
@@ -184,3 +216,91 @@ class MatchPage(BaseModel):
     next_cursor: str | None = Field(
         description="Send this back as ?cursor= for the next page. null = last page"
     )
+
+
+# ---------- Uploads ----------
+
+
+class UploadCreate(Input):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "filename": "final.mp4",
+                "size_bytes": 209715200,
+                "content_type": "video/mp4",
+            }
+        }
+    )
+
+    filename: str = Field(min_length=1, max_length=255)
+    size_bytes: int = Field(ge=1)
+    content_type: str = Field(description="video/mp4 or video/quicktime")
+
+
+class UploadCreated(BaseModel):
+    upload_id: UUID
+    part_size: int
+    parts_total: int
+    expires_at: datetime
+
+
+class PartsToSign(Input):
+    part_numbers: list[Annotated[int, Field(ge=1, le=10_000)]] = Field(
+        min_length=1, max_length=20
+    )
+
+
+class SignedPart(BaseModel):
+    part_number: int
+    url: str
+    expires_at: datetime
+
+
+class SignedParts(BaseModel):
+    parts: list[SignedPart]
+
+
+class UploadedPart(BaseModel):
+    part_number: int
+    etag: str
+    size: int
+
+
+class UploadState(UploadCreated):
+    status: str
+    uploaded: list[UploadedPart]
+    video_id: UUID | None = Field(description="Set once the upload is completed")
+
+
+class FinishedPart(Input):
+    part_number: int = Field(ge=1, le=10_000)
+    etag: str = Field(min_length=1, max_length=100)
+
+
+class UploadComplete(Input):
+    parts: list[FinishedPart] = Field(min_length=1, max_length=10_000)
+
+
+class UploadCompleted(BaseModel):
+    video_id: UUID
+    status: Literal["uploaded"] = "uploaded"
+    size_bytes: int
+
+
+# ---------- Jobs ----------
+
+
+class JobOptions(Input):
+    render_video: bool = True
+
+
+class JobCreate(Input):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"video_id": "the id from the videos list of the match"}
+        }
+    )
+
+    video_id: UUID
+    pipeline_release: str | None = Field(default=None, max_length=40)
+    options: JobOptions = JobOptions()

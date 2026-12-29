@@ -11,6 +11,7 @@ from errors import AppError
 from models import MatchRow, ParticipantRow, RoundRow
 from repositories import matches as repo
 from schemas import MatchCreate, RoundsIn, SeedOut, SeedsIn
+from services import jobs
 
 CORNERS = {"P1": "red", "P2": "blue"}
 
@@ -67,6 +68,7 @@ def list_matches(
 def delete_match(db: Session, match_id: UUID, owner_id: UUID) -> None:
     row = get_match(db, match_id, owner_id, lock=True)
     row.deleted_at = datetime.now(timezone.utc)
+    jobs.stop_active(db, match_id)  # do not keep analyzing a deleted match
     db.commit()
 
 

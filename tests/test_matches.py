@@ -1,7 +1,10 @@
 import uuid
+from datetime import datetime, timezone
 
 import pytest
 from conftest import MATCH, register_and_login
+
+from models import MatchRow
 
 URL = "/api/v1/matches"
 
@@ -74,6 +77,15 @@ def test_unknown_and_malformed_ids(client, owner):
 
 def test_pages_have_no_missing_or_repeated_matches(client, owner):
     ids = [new_match(client, owner, title=f"M{i}")["id"] for i in range(5)]
+    # Set the times ourselves: some at exactly the same moment, which really
+    # happens on Windows, with a page ending in the middle of a pair.
+    minutes = dict(zip(ids, [0, 0, 1, 1, 2]))
+    with client.new_session() as db:
+        for match_id, minute in minutes.items():
+            db.get(MatchRow, uuid.UUID(match_id)).created_at = datetime(
+                2026, 1, 1, 12, minute, tzinfo=timezone.utc
+            )
+        db.commit()
     seen, cursor, sizes = [], None, []
     while True:
         params = {"limit": 2, **({"cursor": cursor} if cursor else {})}
@@ -83,7 +95,8 @@ def test_pages_have_no_missing_or_repeated_matches(client, owner):
         cursor = page["next_cursor"]
         if cursor is None:
             break
-    assert seen == ids[::-1]  # newest first
+    assert sorted(seen) == sorted(ids)  # every match exactly once
+    assert [minutes[i] for i in seen] == [2, 1, 1, 0, 0]  # newest first
     assert sizes == [2, 2, 1]
 
 
