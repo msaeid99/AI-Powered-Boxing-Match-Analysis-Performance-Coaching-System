@@ -138,6 +138,15 @@ def delete(key: str) -> None:
     client.delete_object(Bucket=config.S3_BUCKET, Key=key)
 
 
+def delete_folder(prefix: str) -> None:
+    """Deletes every file whose name starts with this."""
+    pages = client.get_paginator("list_objects_v2").paginate(
+        Bucket=config.S3_BUCKET, Prefix=prefix
+    )
+    for key in [item["Key"] for page in pages for item in page.get("Contents", [])]:
+        delete(key)
+
+
 def internal_link(key: str, seconds: int = 120) -> str:
     """A short-lived link for programs on this server, such as FFmpeg."""
     return client.generate_presigned_url(

@@ -28,8 +28,9 @@ RIGHTS = {
     "ai_events": "SELECT, INSERT, DELETE",
     "ai_round_assessments": "SELECT, INSERT, DELETE",
     "job_results": "SELECT, INSERT, DELETE",
-    # Not here on purpose: users, refresh_tokens, athletes, judge_assessments,
-    # official_scores
+    "ring_maps": "SELECT, INSERT, DELETE",
+    # Not here on purpose: users, refresh_tokens, password_resets, athletes,
+    # judge_assessments, official_scores, corrections, share_links
 }
 
 

@@ -50,11 +50,12 @@ def decode_access_token(token: str) -> dict:
     return payload
 
 
-def new_refresh_token() -> str:
+def new_token() -> str:
+    """For staying logged in, password links and share links."""
     return secrets.token_urlsafe(32)  # 256 random bits
 
 
-def hash_refresh_token(token: str) -> str:
+def hash_token(token: str) -> str:
     """The database keeps only this. A fast hash is fine here: unlike a password,
     the token is too random to guess."""
     return hashlib.sha256(token.encode()).hexdigest()

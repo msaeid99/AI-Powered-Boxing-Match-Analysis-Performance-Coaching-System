@@ -34,17 +34,34 @@ LOGINS_PER_MINUTE = 5  # for one email from one address
 LOGINS_PER_ADDRESS = 60  # for all emails from one address
 REGISTRATIONS_PER_MINUTE = 3  # from one address
 REQUESTS_PER_MINUTE = 300  # for one logged-in user
+RESET_REQUESTS_PER_MINUTE = 5  # "forgot password", from one address
+RESET_REQUESTS_PER_EMAIL = 2  # for one email, from any address
+RESET_CONFIRMS_PER_MINUTE = 10  # from one address
+SHARED_VIEWS_PER_MINUTE = 60  # opening share links, from one address
+
+RESET_MINUTES = 30  # how long a "forgot password" link works
+RESET_EMAILS_PER_HOUR = 5  # for one account, so nobody can flood a mailbox
 
 # Web addresses allowed to call the API from a browser (comma separated).
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
     if origin.strip()
-]
+] or ["http://localhost:5173"]
 
 # Judges will be able to write official scores, so by default nobody can make
 # themselves a judge through the public sign-up form.
 ALLOW_JUDGE_SIGNUP = os.environ.get("ALLOW_JUDGE_SIGNUP", "false").lower() == "true"
+
+# Where the web app is. Used for the links in emails and for share links.
+WEB_APP_URL = (os.environ.get("WEB_APP_URL") or CORS_ORIGINS[0]).rstrip("/")
+
+# Sending emails. Without SMTP_HOST every email becomes a file in "fake-inbox".
+SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.environ.get("SMTP_PORT") or "587")
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+MAIL_FROM = os.environ.get("MAIL_FROM") or "Boxing Analysis <no-reply@localhost>"
 
 VALKEY_URL = _required("VALKEY_URL")
 

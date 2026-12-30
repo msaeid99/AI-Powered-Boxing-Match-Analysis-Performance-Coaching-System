@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -32,9 +33,28 @@ class UserRow(Base):
     password_hash: Mapped[str]
     role: Mapped[str] = mapped_column(String(10))
     display_name: Mapped[str | None] = mapped_column(String(100))
+    # May this user's corrections be used to train the AI? Only if he said yes.
+    allow_training: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class PasswordResetRow(Base):
+    """A "forgot password" link. It works once, and only for a short time."""
+
+    __tablename__ = "password_resets"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            "users.id", name="fk_password_resets_user_id_users", ondelete="CASCADE"
+        ),
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class RefreshTokenRow(Base):
@@ -97,6 +117,8 @@ class MatchRow(Base):
     )
     # Goes up when something the analysis uses is edited: rounds, referee events.
     inputs_version: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Where the four floor corners of the ring are in the picture.
+    ring_corners: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     # Soft delete: a date here means "deleted", but the row is still stored.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -402,6 +424,24 @@ class ResultRow(Base):
     coach_reports: Mapped[list] = mapped_column(JSON)
 
 
+class RingMapRow(Base):
+    """Where both boxers stood in the ring, seen from above. One per match."""
+
+    __tablename__ = "ring_maps"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            "matches.id", name="fk_ring_maps_match_id_matches", ondelete="CASCADE"
+        ),
+        primary_key=True,
+    )
+    model_version: Mapped[str] = mapped_column(String(60))
+    # The corners of the match when this map was made, to notice a later change.
+    corners: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    positions: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 # ---------- Scores from people. The worker must never write here ----------
 
 TEN_AND_LESS = (
@@ -494,3 +534,54 @@ class OfficiatingEventRow(Base):
     notes: Mapped[str | None] = mapped_column(String(1000))
     entered_by: Mapped[uuid.UUID] = _by_user("officiating_events", "entered_by")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class CorrectionRow(Base):
+    """What a coach says about one punch or defense. The AI result is never changed.
+
+    It is found by who, what and when, not by the event id, because a recalculation
+    gives the same punch a new id."""
+
+    __tablename__ = "corrections"
+    __table_args__ = (
+        UniqueConstraint(
+            "match_id", "event_type", "player_id", "time_ms", name="uq_corrections"
+        ),
+        CheckConstraint(
+            "verdict IN ('confirmed', 'wrong', 'not_real', 'missed')",
+            name="ck_corrections_verdict",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = _of_match("corrections")
+    # Who, what and when, as the AI said it (or as the coach saw a missed one).
+    event_type: Mapped[str] = mapped_column(String(10))
+    player_id: Mapped[str] = mapped_column(String(2))
+    time_ms: Mapped[int]
+    verdict: Mapped[str] = mapped_column(String(10))
+    # The whole AI event at that moment. Empty for a missed one.
+    original: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    correct: Mapped[dict] = mapped_column(JSON)
+    note: Mapped[str | None] = mapped_column(String(1000))
+    pipeline_release: Mapped[str | None] = mapped_column(String(40))
+    corrected_by: Mapped[uuid.UUID] = _by_user("corrections", "corrected_by")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+
+class ShareLinkRow(Base):
+    """Lets somebody without an account see the results of one match."""
+
+    __tablename__ = "share_links"
+    __table_args__ = (Index("ix_share_links_match", "match_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = _of_match("share_links")
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    include_video: Mapped[bool]
+    # Whose coach report the visitor may read. Empty: nobody's.
+    coach_report_for: Mapped[str | None] = mapped_column(String(2))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

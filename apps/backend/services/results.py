@@ -108,6 +108,7 @@ def events(
     return {
         **info(job),
         "items": [row.document for row in page],
+        "corrections": repo.corrections_of(db, match_id, page),
         "next_cursor": next_cursor,
         "combinations": combinations,
     }

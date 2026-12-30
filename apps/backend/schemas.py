@@ -53,6 +53,9 @@ class UserChange(Input):
     display_name: DisplayName | None = None
     current_password: str | None = Field(default=None, max_length=128)
     new_password: str | None = Field(default=None, min_length=10, max_length=128)
+    allow_training: bool | None = Field(
+        default=None, description="May this user's corrections train the AI?"
+    )
 
 
 class UserOut(Output):
@@ -60,6 +63,7 @@ class UserOut(Output):
     email: EmailStr
     display_name: str | None
     role: str
+    allow_training: bool
     created_at: datetime
 
 
@@ -71,6 +75,19 @@ class LoginIn(BaseModel):
 
 class RefreshIn(BaseModel):
     refresh_token: str = Field(min_length=1, max_length=200)
+
+
+class ResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class ResetConfirmIn(BaseModel):
+    token: str = Field(min_length=1, max_length=200, description="From the email")
+    new_password: str = Field(min_length=10, max_length=128)
+
+
+class DeleteAccountIn(Input):
+    password: str = Field(max_length=128)
 
 
 class TokenOut(BaseModel):
@@ -214,6 +231,34 @@ class SeedOut(BaseModel):
 
 class SeedsOut(BaseModel):
     seeds: list[SeedOut]
+
+
+class CornerPoint(Input):
+    # A corner can be outside the picture, so more than 0 to 1 is allowed.
+    x_norm: float = Field(ge=-3, le=4)
+    y_norm: float = Field(ge=-3, le=4)
+
+
+class RingCorners(Input):
+    """The four corners of the ring floor, on a frame of the video. "near" is the
+    corner closest to the camera."""
+
+    far: CornerPoint
+    right: CornerPoint
+    near: CornerPoint
+    left: CornerPoint
+
+    @model_validator(mode="after")
+    def is_a_ring(self):
+        c = [self.far, self.right, self.near, self.left]
+        for i in range(4):
+            a, b, d = c[i], c[(i + 1) % 4], c[(i + 2) % 4]
+            turn = (b.x_norm - a.x_norm) * (d.y_norm - b.y_norm) - (
+                b.y_norm - a.y_norm
+            ) * (d.x_norm - b.x_norm)
+            if turn < 0.001:
+                raise ValueError("these corners do not make a ring, check the names")
+        return self
 
 
 class MatchSummary(Output):
@@ -403,8 +448,27 @@ class SummaryOut(ResultInfo):
     disclaimer_code: str = contracts.DISCLAIMER
 
 
+class CorrectionOut(Output):
+    id: UUID
+    verdict: Literal["confirmed", "wrong", "not_real", "missed"]
+    event_type: Literal["punch", "defense"]
+    player_id: PlayerId = Field(description="As the AI said it")
+    time_ms: int
+    correct: dict[str, str] = Field(description="Only what is different")
+    note: str | None
+    updated_at: datetime
+
+
+class EventCorrection(BaseModel):
+    event_id: UUID
+    correction: CorrectionOut
+
+
 class EventsOut(ResultInfo):
-    items: list[contracts.Event]
+    items: list[contracts.Event] = Field(description="Exactly what the AI said")
+    corrections: list[EventCorrection] = Field(
+        description="What a coach said about the items on this page"
+    )
     next_cursor: str | None
     combinations: list[contracts.Combination] | None = None
 
@@ -423,6 +487,126 @@ class MediaOut(ResultInfo):
     annotated: str | None
     thumbnails: list[str]
     expires_at: datetime
+
+
+class RingShares(BaseModel):
+    """Shares from 0 to 1. null if both boxers were never seen together."""
+
+    P1: float | None
+    P2: float | None
+
+
+class RingNumbers(BaseModel):
+    coverage: float = Field(description="Share of the time both positions are known")
+    nearer_centre: RingShares
+    near_ropes: RingShares
+
+
+class RingMapOut(BaseModel):
+    model_version: str
+    is_placeholder: bool
+    corners_changed: bool = Field(
+        description="true: the ring corners were edited after this map was made"
+    )
+    near_ropes_limit: float = Field(
+        description="Closer to a rope than this share of the ring is near the ropes"
+    )
+    match: RingNumbers
+    by_round: dict[str, RingNumbers]
+    positions: list[contracts.RingPosition]
+
+
+# ---------- Corrections by the coach ----------
+
+
+class CorrectionIn(Input):
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"verdict": "wrong", "punch_type": "lead_hook"}}
+    )
+
+    verdict: Literal["confirmed", "wrong", "not_real"] = Field(
+        description="confirmed: the AI is right. not_real: this never happened"
+    )
+    player_id: PlayerId | None = Field(default=None, description="The right boxer")
+    punch_type: contracts.PunchType | None = None
+    outcome: contracts.Outcome | None = None
+    target_zone: Literal["head", "body", "unknown"] | None = None
+    defense_type: contracts.DefenseType | None = None
+    note: str | None = Field(default=None, max_length=1000)
+
+    def changes(self) -> dict:
+        return self.model_dump(exclude={"verdict", "note"}, exclude_none=True)
+
+    @model_validator(mode="after")
+    def only_wrong_has_changes(self):
+        if (self.verdict == "wrong") != bool(self.changes()):
+            raise ValueError('changes belong to "wrong", and "wrong" needs one')
+        return self
+
+
+class MissedEventIn(Input):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "event_type": "punch",
+                "player_id": "P1",
+                "time_ms": 40200,
+                "punch_type": "jab",
+            }
+        }
+    )
+
+    event_type: Literal["punch", "defense"]
+    player_id: PlayerId
+    time_ms: Millis
+    punch_type: contracts.PunchType | None = None
+    outcome: contracts.Outcome | None = None
+    target_zone: Literal["head", "body", "unknown"] | None = None
+    defense_type: contracts.DefenseType | None = None
+    note: str | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def fits_together(self):
+        if self.event_type == "punch":
+            if not self.punch_type or self.defense_type:
+                raise ValueError("a punch needs punch_type and has no defense_type")
+        elif not self.defense_type or any(
+            (self.punch_type, self.outcome, self.target_zone)
+        ):
+            raise ValueError("a defense needs only defense_type")
+        return self
+
+
+# ---------- Share links ----------
+
+
+class ShareLinkIn(Input):
+    expires_in_days: int = Field(default=7, ge=1, le=90)
+    include_video: bool = False
+    coach_report_for: PlayerId | None = Field(
+        default=None, description="Whose coach report the visitor may read"
+    )
+
+
+class ShareLinkOut(Output):
+    id: UUID
+    include_video: bool
+    coach_report_for: PlayerId | None
+    created_at: datetime
+    expires_at: datetime
+
+
+class ShareLinkCreated(ShareLinkOut):
+    url: str = Field(description="Shown only now. It cannot be read again later")
+
+
+class SharedOut(SummaryOut):
+    title: str
+    match_date: date | None
+    coach_reports: list[contracts.CoachReport]
+    ring_map: RingMapOut | None
+    video: str | None = Field(description="A video link, valid 60 minutes")
+    link_expires_at: datetime
 
 
 # ---------- History and comparison ----------

@@ -75,7 +75,7 @@ class Context:
             session.commit()
 
     def read_inputs(self) -> dict:
-        """What people entered: rounds and referee events. Also notes which edits
+        """What people entered: rounds, ring corners and referee events. Also notes which edits
         are included, so a later edit is noticed."""
         with self.my_job() as (session, job):
             match = session.get_one(MatchRow, job.match_id)
@@ -87,6 +87,7 @@ class Context:
             )
             return {
                 "ruleset_id": match.ruleset_id,
+                "ring_corners": match.ring_corners,  # None if nobody marked them
                 "rounds": [
                     {
                         "round_number": r.round_number,
@@ -184,6 +185,7 @@ def _run_stage(ctx: Context, stage: str) -> None:
         **result,
     }
     data = json.dumps(document, ensure_ascii=False).encode()
+    ctx.report(1)  # stops here if the user deleted everything meanwhile
     path = f"matches/{ctx.match_id}/jobs/{ctx.job_id}/{stage}/result.json"
     storage.write(path, data, "application/json")
     with db.SessionLocal() as session:
