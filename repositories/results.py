@@ -6,6 +6,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from models import (
+    CorrectionRow,
     EventRow,
     JudgeAssessmentRow,
     OfficialScoreRow,
@@ -62,3 +63,24 @@ def official_scores(db: Session, match_id: UUID) -> list[OfficialScoreRow]:
 def officiating_events(db: Session, match_id: UUID) -> list[OfficiatingEventRow]:
     t = OfficiatingEventRow
     return _of_match(db, t, match_id, t.time_ms, t.created_at)
+
+
+def corrections_of(db: Session, match_id: UUID, events: list[EventRow]) -> list[dict]:
+    """The corrections of these events, each with the event id it belongs to now."""
+    if not events:
+        return []
+    ids = {(e.event_type, e.player_id, e.peak_ms): e.event_id for e in events}
+    rows = db.scalars(
+        select(CorrectionRow)
+        .where(
+            CorrectionRow.match_id == match_id,
+            CorrectionRow.verdict != "missed",
+            CorrectionRow.time_ms.between(events[0].peak_ms, events[-1].peak_ms),
+        )
+        .order_by(CorrectionRow.time_ms, CorrectionRow.id)
+    )
+    return [
+        {"event_id": ids[key], "correction": row}
+        for row in rows
+        if (key := (row.event_type, row.player_id, row.time_ms)) in ids
+    ]

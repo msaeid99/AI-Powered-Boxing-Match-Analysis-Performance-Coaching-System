@@ -53,7 +53,8 @@ CLOSED = sorted(set(Base.metadata.tables) - set(RIGHTS))
 
 def test_the_important_tables_are_closed():
     important = {
-        "users", "refresh_tokens", "athletes", "judge_assessments", "official_scores",
+        "users", "refresh_tokens", "password_resets", "athletes", "judge_assessments",
+        "official_scores", "corrections", "share_links",
     }  # fmt: skip
     assert set(CLOSED) == important, "decide in setup_worker_user.py what is allowed"
 

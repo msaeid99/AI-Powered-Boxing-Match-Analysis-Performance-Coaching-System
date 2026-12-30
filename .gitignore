@@ -14,6 +14,12 @@ wheels/
 .env.*
 !.env.example
 
+# Training data made from private matches
+corrections*.jsonl
+
+# Emails that were not really sent (they have password links in them)
+fake-inbox/
+
 # Test and tool caches
 .pytest_cache/
 .coverage

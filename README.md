@@ -18,8 +18,12 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Results, scoring on three levels, coach report, recalculation after edits | Done |
 | Refresh tokens, logout, profile, rate limits | Done |
 | Athletes, history over matches, comparing two matches | Done |
+| Forgot password, deleting an account | Done |
+| Ring map: who holds the centre, who is near the ropes | Done, needs a file from the AI team |
+| Coach corrections, and training data made from them | Done |
+| Share links for people without an account | Done |
 | A limited database user for the worker | Done |
-| Automated tests (184), run by GitHub after every push | Done |
+| Automated tests (260), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -67,14 +71,18 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | POST | `/api/v1/auth/login` | No | A 15-minute access token and a 14-day refresh token |
 | POST | `/api/v1/auth/refresh` | No | New tokens for a refresh token |
 | POST | `/api/v1/auth/logout` | No | End this login |
+| POST | `/api/v1/auth/password-reset` | No | Forgot password: sends a link by email |
+| POST | `/api/v1/auth/password-reset/confirm` | No | Set a new password with the token from the email |
+| POST | `/api/v1/users/me/delete` | Yes | Delete the account and everything in it, forever |
 | GET | `/api/v1/users/me` | Yes | The logged-in user |
-| PATCH | `/api/v1/users/me` | Yes | Change `display_name` or the password |
+| PATCH | `/api/v1/users/me` | Yes | Change `display_name`, `allow_training` or the password |
 | POST | `/api/v1/matches` | Yes | Create a match with its two boxers |
 | GET | `/api/v1/matches?limit=&cursor=` | Yes | Your matches, newest first, in pages |
 | GET | `/api/v1/matches/{id}` | Yes | One match, or 404 if it is not yours |
 | DELETE | `/api/v1/matches/{id}` | Yes | Soft delete: hidden, but still stored |
 | PUT | `/api/v1/matches/{id}/rounds` | Yes | Replace all round times (milliseconds) |
 | GET, PUT | `/api/v1/matches/{id}/identity-seeds` | Yes | Where each boxer is on a video frame (0 to 1) |
+| GET, PUT | `/api/v1/matches/{id}/ring-corners` | Yes | The four floor corners of the ring on a video frame |
 | POST | `/api/v1/matches/{id}/uploads` | Yes | Start an upload (needs an `Idempotency-Key` header) |
 | POST | `/api/v1/uploads/{id}/parts:sign` | Yes | Links for up to 20 parts, valid 15 minutes |
 | GET | `/api/v1/uploads/{id}` | Yes | Which parts arrived, for resuming |
@@ -91,6 +99,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | GET | `/api/v1/matches/{id}/results/scoring` | Yes | AI suggestion, judges and official scores, separately |
 | GET | `/api/v1/matches/{id}/results/coaching-report?player_id=&lang=` | Yes | Coach report, `ar` or `en` |
 | GET | `/api/v1/matches/{id}/results/media` | Yes | Video links, valid 60 minutes |
+| GET | `/api/v1/matches/{id}/results/ring-map?every_ms=` | Yes | Where both boxers stood, seen from above |
+| PUT | `/api/v1/matches/{id}/results/events/{event_id}/correction` | Coach, judge | Say if the AI was right about one punch |
+| GET, POST, DELETE | `/api/v1/matches/{id}/corrections` | Coach, judge | All corrections, add a missed punch, undo |
+| GET, POST, DELETE | `/api/v1/matches/{id}/share-links` | Yes | Links for people without an account |
+| GET | `/api/v1/shared` | Link | What a visitor sees (`X-Share-Token` header) |
 | GET, POST | `/api/v1/athletes` | Yes | Your list of boxers |
 | PATCH, DELETE | `/api/v1/athletes/{id}` | Yes | Rename or remove a boxer. His matches stay |
 | PUT | `/api/v1/matches/{id}/participants/{P1 or P2}/athlete` | Yes | Say who this boxer is |
@@ -119,6 +132,18 @@ In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, withou
 - Changing the password ends every login. Access tokens that already exist still work for up to 15 minutes.
 
 **Limits per minute:** 5 logins for one email from one address, 3 registrations from one address, 300 requests for one user. Over the limit the answer is `429 rate_limited`, and the `Retry-After` header says how many seconds to wait.
+
+## Forgot password
+
+1. `POST /auth/password-reset` with the email. The answer is always `202`, so show "if this account exists, we sent you an email".
+2. The email has a link to `WEB_APP_URL/reset-password#token=...`. The web app takes the token after the `#` and sends it with the new password to `/auth/password-reset/confirm`.
+3. All devices must log in again.
+
+A link works once and for 30 minutes. One account gets at most 5 emails per hour.
+
+**Without an email account** (`SMTP_HOST` is empty) no email is sent: each one becomes a file in the folder `fake-inbox`. Open the newest file to see the link. For real emails, fill in `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` in `.env`, and set `WEB_APP_URL` to the address of the web app.
+
+**Deleting an account** removes the matches, videos, results, corrections and share links at once. It cannot be undone. Backups made before still have the data, so delete old backups too.
 
 ## Uploading a video
 
@@ -178,6 +203,50 @@ uv run python -m scripts.analyze --rounds 0:00-3:00,4:00-7:00
 | M13 | Share missed | M24, M25 | Misses forced on the opponent, last round against first |
 
 An AI team adds its stage in `worker/stages.py` with a function that takes `ctx` and returns a `dict`. `ctx.report(0.5)` saves the progress and stops the work if the user canceled, so call it often.
+
+## For the AI teams
+
+`contracts.py` is the agreed format, and `examples/ai-results.json` is a complete example with invented numbers. Check your own file with:
+```
+uv run python -m scripts.check_ai_file results.json
+```
+It checks the format, not whether the results are true.
+
+## The ring map
+
+The ring from above, with both boxers. One side of the ring is 1.0 long: far corner `[0, 0]`, right `[1, 0]`, near `[1, 1]`, left `[0, 1]`.
+
+1. The user marks the four floor corners once per video, with `PUT .../ring-corners`. A corner may be outside the picture.
+2. The AI says where the boxers stand. S9 returns it as `"ring_map"` (format: `RingMap` in `contracts.py`), and finds the corners in `ctx.read_inputs()["ring_corners"]`.
+3. The backend calculates who was nearer the centre and who was near the ropes, for the match and for every round. The breaks between rounds do not count.
+
+Until the AI runs in the worker, load a file made by `ring_map.py`. Try it with the example, which has real positions from our test clip:
+```
+uv run python -m scripts.import_ring_map examples/ring-map.json --match MATCH_ID
+```
+
+- `positions` is thinned out with `every_ms` (default 200). The numbers always use every position.
+- `null` means unknown. With `P1_seen: false` the boxer was hidden and his position was filled in.
+- `corners_changed: true` means the corners were edited after the map was made, so it should be made again.
+
+## Corrections and training data
+
+A coach can say `confirmed`, `wrong` (with the right value) or `not_real` about every punch and defense, or add one the AI `missed`. The AI result and the statistics never change: corrections are listed next to the events. They stay after a recalculation.
+
+They can become training data, but only from users who set `allow_training` to true (it is off for everybody):
+```
+uv run python -m scripts.export_corrections
+```
+Each line has the video id, the time, what the AI said and what is right. There are no names, emails or notes in it, and corrections of fake results are left out.
+
+## Share links
+
+`POST /matches/{id}/share-links` returns a `url` for WhatsApp or email. It works for 7 days (1 to 90 with `expires_in_days`) and can be removed at any time.
+
+- The visitor sees the names of the boxers, the summary and the ring map. The video and one coach report are included only if `include_video` or `coach_report_for` asks for them.
+- He never sees the account, notes, judge scores or other matches.
+- The web app opens `/shared#token=...` and sends the token in the `X-Share-Token` header to `GET /shared`.
+- The `url` is shown only once. The database keeps only a hash.
 
 ## Following a boxer
 
@@ -278,7 +347,7 @@ A new table is closed to the worker. If the worker needs it, add it to `RIGHTS` 
 
 - Nobody can register as a `judge`, because judges will write official scores. To make one: `uv run python -m scripts.set_role person@example.com judge`
 - The worker has its own database user. The database refuses if AI code tries to write judge scores, official scores or referee decisions, or to read accounts.
-- Refresh tokens are stored only as SHA-256 hashes.
+- Refresh tokens, password links and share links are stored only as SHA-256 hashes.
 - If Valkey is down, login still works but the limits are off until it is back.
 - Error responses never repeat what the user sent, so passwords cannot leak through them.
 - Never commit `.env` or any secret. Only `.env.example` (fake values) goes into Git.
@@ -304,6 +373,7 @@ A new table is closed to the worker. If the worker needs it, add it to `RIGHTS` 
 | `models.py` | Database tables |
 | `db.py` | Database connection |
 | `storage.py` | Video storage connection |
+| `mailer.py` | Sends emails, or saves them in `fake-inbox` |
 | `queue_client.py` | Job queue connection |
 | `compose.yaml` | The Docker services |
 | `worker/` | The analysis: queue settings, stages, and what the worker does |

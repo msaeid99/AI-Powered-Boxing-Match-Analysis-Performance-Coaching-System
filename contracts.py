@@ -5,6 +5,7 @@ and the API returns it unchanged.
 """
 
 from datetime import datetime
+from itertools import pairwise
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -19,6 +20,7 @@ PunchType = Literal[
     "jab", "cross", "lead_hook", "rear_hook", "lead_uppercut", "rear_uppercut",
     "unknown",
 ]  # fmt: skip
+DefenseType = Literal["high_guard", "block", "parry", "slip", "weave", "unknown"]
 Outcome = Literal["potentially_landed", "blocked", "missed", "uncertain"]
 
 
@@ -43,9 +45,7 @@ class Event(Contract):
     hand_side: Literal["left", "right", "unknown"] | None
     target_zone: Literal["head", "body", "unknown"] | None
     outcome: Outcome | None
-    defense_type: (
-        Literal["high_guard", "block", "parry", "slip", "weave", "unknown"] | None
-    )
+    defense_type: DefenseType | None
     related_event_id: UUID | None = Field(description="Defense: the punch it answers")
     combination_id: UUID | None
     confidence: Unit01
@@ -172,6 +172,34 @@ class CoachReport(Contract):
     disclaimers: list[str] = Field(min_length=1)
 
 
+RingSpot = Annotated[
+    list[Annotated[float, Field(ge=-0.3, le=1.3)]], Field(min_length=2, max_length=2)
+]
+
+
+class RingPosition(Contract):
+    """Where both boxers stand at one moment, as [x, y]. One side of the ring is
+    1.0 long: far corner [0, 0], right [1, 0], near [1, 1], left [0, 1]."""
+
+    time_ms: Ms
+    P1: RingSpot | None = Field(description="null when the position is not known")
+    P2: RingSpot | None
+    P1_seen: bool = Field(description="false: hidden, so the position was filled in")
+    P2_seen: bool
+
+
+class RingMap(Contract):
+    model_version: str = Field(min_length=1, max_length=60)
+    positions: list[RingPosition] = Field(min_length=2, max_length=60_000)
+
+    @model_validator(mode="after")
+    def in_order(self):
+        times = [p.time_ms for p in self.positions]
+        if any(b <= a for a, b in pairwise(times)):
+            raise ValueError("positions must be in order, each time once")
+        return self
+
+
 class Results(Contract):
     """Everything one analysis produces."""
 
@@ -180,6 +208,7 @@ class Results(Contract):
     analytics: Analytics
     ai_round_assessments: list[RoundAssessment]
     coach_reports: list[CoachReport]
+    ring_map: RingMap | None = Field(default=None, description="Optional")
 
     @model_validator(mode="after")
     def references_exist(self):

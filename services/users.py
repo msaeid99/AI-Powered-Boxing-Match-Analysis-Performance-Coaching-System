@@ -10,14 +10,14 @@ from sqlalchemy.orm import Session
 
 import config
 from errors import AppError
-from models import RefreshTokenRow, UserRow
+from models import PasswordResetRow, RefreshTokenRow, UserRow
 from schemas import LoginIn, UserChange, UserCreate
 from security import (
     DUMMY_HASH,
     create_access_token,
     hash_password,
-    hash_refresh_token,
-    new_refresh_token,
+    hash_token,
+    new_token,
     verify_password,
 )
 from services import ratelimit
@@ -82,12 +82,12 @@ def login(db: Session, data: LoginIn, address: str) -> dict:
 
 
 def _new_tokens(db: Session, user: UserRow, family_id: UUID) -> dict:
-    refresh_token = new_refresh_token()
+    refresh_token = new_token()
     db.add(
         RefreshTokenRow(
             user_id=user.id,
             family_id=family_id,
-            token_hash=hash_refresh_token(refresh_token),
+            token_hash=hash_token(refresh_token),
             expires_at=_now() + timedelta(days=config.REFRESH_TOKEN_DAYS),
         )
     )
@@ -101,7 +101,7 @@ def _new_tokens(db: Session, user: UserRow, family_id: UUID) -> dict:
 def _find_token(db: Session, token: str) -> RefreshTokenRow | None:
     return db.scalar(
         select(RefreshTokenRow)
-        .where(RefreshTokenRow.token_hash == hash_refresh_token(token))
+        .where(RefreshTokenRow.token_hash == hash_token(token))
         .with_for_update()
     )
 
@@ -142,15 +142,23 @@ def logout(db: Session, token: str) -> None:
         db.commit()
 
 
+def end_all_logins(db: Session, user: UserRow) -> None:
+    """After a new password: every device must log in again, and links to choose a
+    password that are still on their way stop working."""
+    _revoke(db, RefreshTokenRow.user_id == user.id)
+    db.execute(delete(PasswordResetRow).where(PasswordResetRow.user_id == user.id))
+
+
 def change(db: Session, user: UserRow, data: UserChange) -> UserRow:
     if data.new_password:
         ratelimit.check(f"password:{user.id}", config.LOGINS_PER_MINUTE)
         if not verify_password(data.current_password or "", user.password_hash):
             raise AppError(403, "wrong_password", "The current password is wrong")
         user.password_hash = hash_password(data.new_password)
-        # Every device must log in again with the new password.
-        _revoke(db, RefreshTokenRow.user_id == user.id)
+        end_all_logins(db, user)
     if data.display_name:
         user.display_name = data.display_name
+    if data.allow_training is not None:
+        user.allow_training = data.allow_training
     db.commit()
     return user

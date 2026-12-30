@@ -26,6 +26,11 @@ Keep a screen recording of a good run, in case something fails in the room.
 | 4 | `uv run python -m scripts.analyze` | "A worker does the analysis in 16 stages, and we can follow the progress." |
 | 5 | GitHub, **Actions** tab | "Every change is tested automatically." |
 
+Two extra things that people remember:
+
+- **The ring map is real.** Load it with `uv run python -m scripts.import_ring_map examples/ring-map.json --match MATCH_ID`, then open `/results/ring-map`. These are real positions from a real match clip. The example fits our test clip only.
+- **The coach teaches the AI.** Correct one punch in `/docs`. The AI result stays, and the correction can become training data if the user allows it.
+
 ## Say this clearly
 
 **The analysis results are not real yet.** The punches and scores are generated sample data, so that the web app can be built before the AI is ready. Every answer says so with `"is_placeholder": true`.

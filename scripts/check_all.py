@@ -7,6 +7,7 @@ account, match and test video, and never touches yours. It takes about a minute.
 """
 
 import argparse
+import re
 import secrets
 import subprocess
 import sys
@@ -18,6 +19,8 @@ from pathlib import Path
 import httpx
 import imageio_ffmpeg
 
+import config
+import mailer
 from scripts.api_client import StayLoggedIn
 
 
@@ -53,7 +56,7 @@ def wait(api: httpx.Client, job_id: str) -> dict:
     raise Failed("The job did not finish in 3 minutes. Is the worker running?")
 
 
-def new_user(url: str) -> httpx.Client:
+def new_user(url: str) -> tuple[httpx.Client, str]:
     login = {
         "email": f"check-{uuid.uuid4().hex[:10]}@example.com",
         "password": secrets.token_urlsafe(16),
@@ -68,7 +71,7 @@ def new_user(url: str) -> httpx.Client:
     expect(r, 201)
     tokens = expect(httpx.post(f"{url}/auth/login", json=login, timeout=60), 200)
     auth = StayLoggedIn(url, tokens.json())
-    return httpx.Client(base_url=url, timeout=60, auth=auth)
+    return httpx.Client(base_url=url, timeout=60, auth=auth), login["password"]
 
 
 def upload(api: httpx.Client, match: str, video: Path) -> str:
@@ -99,6 +102,29 @@ def upload(api: httpx.Client, match: str, video: Path) -> str:
     return done.json()["video_id"]
 
 
+def forgot_password(url: str, api: httpx.Client) -> None:
+    email = api.get("/users/me").json()["email"]
+    expect(httpx.post(f"{url}/auth/password-reset", json={"email": email}), 202)
+    limit = time.monotonic() + 10
+    while time.monotonic() < limit:
+        for file in mailer.FAKE_INBOX.glob("*.txt"):
+            text = file.read_text(encoding="utf-8")
+            if email in text and (found := re.search(r"#token=(\S+)", text)):
+                file.unlink()
+                new = secrets.token_urlsafe(16)
+                body = {"token": found[1], "new_password": new}
+                confirm = f"{url}/auth/password-reset/confirm"
+                expect(httpx.post(confirm, json=body, timeout=60), 204)
+                again = httpx.post(confirm, json=body, timeout=60)
+                expect(again, 400, "invalid_reset_token")
+                login = {"email": email, "password": new}
+                expect(httpx.post(f"{url}/auth/login", json=login, timeout=60), 200)
+                expect(api.post("/users/me/delete", json={"password": new}), 204)
+                return
+        time.sleep(0.5)
+    raise Failed("The email did not arrive in fake-inbox")
+
+
 def run(server: str, video: Path) -> None:
     def ok(text: str) -> None:
         print("  OK ", text, flush=True)
@@ -107,7 +133,7 @@ def run(server: str, video: Path) -> None:
     ok("Database, queue and storage answer")
 
     url = f"{server}/api/v1"
-    api, stranger = new_user(url), new_user(url)
+    (api, password), (stranger, _) = new_user(url), new_user(url)
     ok("Register and login")
 
     match_data = {
@@ -152,9 +178,37 @@ def run(server: str, video: Path) -> None:
     for lang in ("ar", "en"):
         query = {"player_id": "P1", "lang": lang}
         expect(api.get(f"{match}/results/coaching-report", params=query), 200)
-    link = expect(api.get(f"{match}/results/media"), 200).json()["original"]
-    expect(httpx.get(link, headers={"Range": "bytes=0-99"}, timeout=60), 206)
+    link_to_video = expect(api.get(f"{match}/results/media"), 200).json()["original"]
+    expect(httpx.get(link_to_video, headers={"Range": "bytes=0-99"}, timeout=60), 206)
     ok("Read the results, both coach reports and the video link")
+
+    event = api.get(f"{match}/results/events").json()["items"][0]
+    correction = f"{match}/results/events/{event['event_id']}/correction"
+    expect(api.put(correction, json={"verdict": "not_real"}), 200)
+    page = expect(api.get(f"{match}/results/events"), 200).json()
+    if page["items"][0] != event or len(page["corrections"]) != 1:
+        raise Failed("A correction must be next to the AI result, not inside it")
+    ok("Correct the AI, without changing its result")
+
+    corners = {
+        "far": {"x_norm": 0.55, "y_norm": 0.54},
+        "right": {"x_norm": 0.98, "y_norm": 0.7},
+        "near": {"x_norm": 0.49, "y_norm": 1.5},
+        "left": {"x_norm": 0.2, "y_norm": 0.67},
+    }
+    expect(api.put(f"{match}/ring-corners", json=corners), 200)
+    expect(api.get(f"{match}/results/ring-map"), 404, "ring_map_not_ready")
+    ok("Mark the corners of the ring")
+
+    options = {"include_video": True, "coach_report_for": "P1"}
+    link = expect(api.post(f"{match}/share-links", json=options), 201).json()
+    visitor = {"X-Share-Token": link["url"].split("#token=")[1]}
+    shared = expect(httpx.get(f"{url}/shared", headers=visitor, timeout=60), 200).json()
+    expect(httpx.get(shared["video"], headers={"Range": "bytes=0-9"}, timeout=60), 206)
+    expect(api.delete(f"{match}/share-links/{link['id']}"), 204)
+    gone = httpx.get(f"{url}/shared", headers=visitor, timeout=60)
+    expect(gone, 404, "share_link_not_valid")
+    ok("Share the match with somebody without an account, and stop sharing")
 
     athlete = expect(api.post("/athletes", json={"display_name": "Red"}), 201).json()
     link = {"athlete_id": athlete["id"]}
@@ -196,6 +250,17 @@ def run(server: str, video: Path) -> None:
     again = httpx.post(f"{url}/auth/refresh", json=old, timeout=60)
     expect(again, 401, "token_reuse_detected")
     ok("Refresh the login, and refuse a copied token")
+
+    if config.SMTP_HOST or not server.startswith("http://localhost"):
+        print("  --  Forgot password: skipped, it would send a real email")
+    else:
+        forgot_password(url, stranger)
+        ok("Forgot password, with the email from fake-inbox")
+
+    expect(api.post("/users/me/delete", json={"password": "wrong"}), 403)
+    expect(api.post("/users/me/delete", json={"password": password}), 204)
+    expect(httpx.get(link_to_video, timeout=60), 404)
+    ok("Delete the account, and its video is gone")
 
 
 def main() -> None:

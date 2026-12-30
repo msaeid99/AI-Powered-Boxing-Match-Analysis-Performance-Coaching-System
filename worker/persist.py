@@ -3,12 +3,26 @@
 Either everything is saved or nothing. Running it again replaces, never doubles.
 """
 
+from uuid import UUID
+
 from pydantic import ValidationError
 from sqlalchemy import delete, insert
+from sqlalchemy.orm import Session
 
-from contracts import Results
-from models import EventRow, ResultRow, RoundAssessmentRow
+from contracts import Results, RingMap
+from models import EventRow, MatchRow, ResultRow, RingMapRow, RoundAssessmentRow
 from worker.errors import StageError
+
+
+def save_ring_map(session: Session, match_id: UUID, ring_map: RingMap) -> None:
+    """Replaces the older map of this match. An analysis without one keeps it."""
+    session.execute(delete(RingMapRow).where(RingMapRow.match_id == match_id))
+    match = session.get_one(MatchRow, match_id)
+    session.add(
+        RingMapRow(
+            match_id=match_id, corners=match.ring_corners, **ring_map.model_dump()
+        )
+    )
 
 
 def save_results(ctx) -> dict:
@@ -20,6 +34,8 @@ def save_results(ctx) -> dict:
             analytics=ctx.output_of("S11")["analytics"],
             ai_round_assessments=ctx.output_of("S12")["ai_round_assessments"],
             coach_reports=ctx.output_of("S13")["coach_reports"],
+            # Optional: S9 may also return "ring_map" (see contracts.RingMap).
+            ring_map=ctx.output_of("S9").get("ring_map"),
         )
     except (ValidationError, KeyError) as exc:
         problem = exc.errors()[0] if isinstance(exc, ValidationError) else exc
@@ -67,4 +83,6 @@ def save_results(ctx) -> dict:
                 coach_reports=document["coach_reports"],
             )
         )
+        if results.ring_map:
+            save_ring_map(session, job.match_id, results.ring_map)
     return {"events": len(results.events)}

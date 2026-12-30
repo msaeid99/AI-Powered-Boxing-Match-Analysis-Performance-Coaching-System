@@ -14,11 +14,12 @@ from schemas import (
     CoachReportOut,
     EventsOut,
     MediaOut,
+    RingMapOut,
     ScoringOut,
     SummaryOut,
 )
 from services import results as service
-from services import scoring
+from services import ringmap, scoring
 
 router = APIRouter(prefix="/matches/{match_id}/results", tags=["results"])
 
@@ -88,6 +89,18 @@ def coaching_report(
     user: UserRow = Depends(get_current_user),
 ):
     return service.coach_report(db, match_id, user.id, player_id, lang)
+
+
+@router.get("/ring-map", response_model=RingMapOut)
+def get_ring_map(
+    match_id: UUID,
+    every_ms: int = Query(default=200, ge=40, le=5000),
+    db: Session = Depends(get_db),
+    user: UserRow = Depends(get_current_user),
+):
+    """The ring from above: where both boxers stood, one position every every_ms, and
+    who held the centre. The numbers always use all positions."""
+    return ringmap.ring_map(db, match_id, user.id, every_ms)
 
 
 @router.get("/media", response_model=MediaOut)

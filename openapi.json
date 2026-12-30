@@ -204,6 +204,121 @@
         }
       }
     },
+    "/api/v1/auth/password-reset": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Ask For Reset",
+        "description": "Forgot password: sends a link by email. The answer is the same if nobody has\nthis email, so show \"if this account exists, we sent you an email\".",
+        "operationId": "ask_for_reset_api_v1_auth_password_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Reset",
+        "description": "Sets the new password with the token from the email, and ends all logins.",
+        "operationId": "confirm_reset_api_v1_auth_password_reset_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/delete": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Delete Me",
+        "description": "Deletes the account with all matches, videos and results, forever.",
+        "operationId": "delete_me_api_v1_users_me_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/users/me": {
       "get": {
         "tags": [
@@ -1012,6 +1127,111 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/ring-corners": {
+      "put": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Save Ring Corners",
+        "description": "The four floor corners of the ring on a video frame, from 0 to 1. The AI needs\nthem for the ring map. A corner outside the picture may be below 0 or above 1.",
+        "operationId": "save_ring_corners_api_v1_matches__match_id__ring_corners_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RingCorners"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RingCorners"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Get Ring Corners",
+        "operationId": "get_ring_corners_api_v1_matches__match_id__ring_corners_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RingCorners"
                 }
               }
             }
@@ -2000,6 +2220,67 @@
         }
       }
     },
+    "/api/v1/matches/{match_id}/results/ring-map": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Get Ring Map",
+        "description": "The ring from above: where both boxers stood, one position every every_ms, and\nwho held the centre. The numbers always use all positions.",
+        "operationId": "get_ring_map_api_v1_matches__match_id__results_ring_map_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "every_ms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 40,
+              "default": 200,
+              "title": "Every Ms"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RingMapOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/v1/matches/{match_id}/results/media": {
       "get": {
         "tags": [
@@ -2313,6 +2594,443 @@
           }
         }
       }
+    },
+    "/api/v1/matches/{match_id}/results/events/{event_id}/correction": {
+      "put": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Correct Event",
+        "description": "Says whether the AI was right about this event. Send it again to change it.\nThe AI result and the statistics stay as they are.",
+        "operationId": "correct_event_api_v1_matches__match_id__results_events__event_id__correction_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/corrections": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Add Missed Event",
+        "description": "Something the AI did not see.",
+        "operationId": "add_missed_event_api_v1_matches__match_id__corrections_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissedEventIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "List Corrections",
+        "description": "All corrections of this match, in the order of the fight.",
+        "operationId": "list_corrections_api_v1_matches__match_id__corrections_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CorrectionOut"
+                  },
+                  "title": "Response List Corrections Api V1 Matches  Match Id  Corrections Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/corrections/{correction_id}": {
+      "delete": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Undo Correction",
+        "operationId": "undo_correction_api_v1_matches__match_id__corrections__correction_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "correction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Correction Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/share-links": {
+      "post": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Create Share Link",
+        "description": "Everybody who has the url can read this match until it ends or is removed.",
+        "operationId": "create_share_link_api_v1_matches__match_id__share_links_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareLinkIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "List Share Links",
+        "description": "The links that still work.",
+        "operationId": "list_share_links_api_v1_matches__match_id__share_links_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShareLinkOut"
+                  },
+                  "title": "Response List Share Links Api V1 Matches  Match Id  Share Links Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/share-links/{link_id}": {
+      "delete": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Remove Share Link",
+        "description": "The link stops working immediately. A video link that was already opened\nworks for up to 60 minutes more.",
+        "operationId": "remove_share_link_api_v1_matches__match_id__share_links__link_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/shared": {
+      "get": {
+        "tags": [
+          "sharing"
+        ],
+        "summary": "Open Share Link",
+        "description": "What the visitor sees. No login: send the part of the url after \"token=\" in\nthe X-Share-Token header, never in an address, so it does not end up in logs.",
+        "operationId": "open_share_link_api_v1_shared_get",
+        "parameters": [
+          {
+            "name": "x-share-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "X-Share-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2607,6 +3325,64 @@
         ],
         "title": "CoachItem"
       },
+      "CoachReport": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CoachItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "skipped_rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped Rules"
+          },
+          "disclaimers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Disclaimers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "player_id",
+          "language",
+          "generated_at",
+          "items",
+          "skipped_rules",
+          "disclaimers"
+        ],
+        "title": "CoachReport"
+      },
       "CoachReportOut": {
         "properties": {
           "player_id": {
@@ -2830,6 +3606,244 @@
           "diff"
         ],
         "title": "Comparison"
+      },
+      "CornerPoint": {
+        "properties": {
+          "x_norm": {
+            "type": "number",
+            "maximum": 4.0,
+            "minimum": -3.0,
+            "title": "X Norm"
+          },
+          "y_norm": {
+            "type": "number",
+            "maximum": 4.0,
+            "minimum": -3.0,
+            "title": "Y Norm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x_norm",
+          "y_norm"
+        ],
+        "title": "CornerPoint"
+      },
+      "CorrectionIn": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "wrong",
+              "not_real"
+            ],
+            "title": "Verdict",
+            "description": "confirmed: the AI is right. not_real: this never happened"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id",
+            "description": "The right boxer"
+          },
+          "punch_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jab",
+                  "cross",
+                  "lead_hook",
+                  "rear_hook",
+                  "lead_uppercut",
+                  "rear_uppercut",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punch Type"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "potentially_landed",
+                  "blocked",
+                  "missed",
+                  "uncertain"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "target_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "head",
+                  "body",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Zone"
+          },
+          "defense_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high_guard",
+                  "block",
+                  "parry",
+                  "slip",
+                  "weave",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defense Type"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "title": "CorrectionIn",
+        "example": {
+          "punch_type": "lead_hook",
+          "verdict": "wrong"
+        }
+      },
+      "CorrectionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "wrong",
+              "not_real",
+              "missed"
+            ],
+            "title": "Verdict"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "punch",
+              "defense"
+            ],
+            "title": "Event Type"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id",
+            "description": "As the AI said it"
+          },
+          "time_ms": {
+            "type": "integer",
+            "title": "Time Ms"
+          },
+          "correct": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Correct",
+            "description": "Only what is different"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "verdict",
+          "event_type",
+          "player_id",
+          "time_ms",
+          "correct",
+          "note",
+          "updated_at"
+        ],
+        "title": "CorrectionOut"
+      },
+      "DeleteAccountIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountIn"
       },
       "DerivedScore": {
         "properties": {
@@ -3131,6 +4145,24 @@
         ],
         "title": "Event"
       },
+      "EventCorrection": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "correction": {
+            "$ref": "#/components/schemas/CorrectionOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "correction"
+        ],
+        "title": "EventCorrection"
+      },
       "EventsOut": {
         "properties": {
           "job_id": {
@@ -3152,7 +4184,16 @@
               "$ref": "#/components/schemas/Event"
             },
             "type": "array",
-            "title": "Items"
+            "title": "Items",
+            "description": "Exactly what the AI said"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/EventCorrection"
+            },
+            "type": "array",
+            "title": "Corrections",
+            "description": "What a coach said about the items on this page"
           },
           "next_cursor": {
             "anyOf": [
@@ -3186,6 +4227,7 @@
           "pipeline_release",
           "is_placeholder",
           "items",
+          "corrections",
           "next_cursor"
         ],
         "title": "EventsOut"
@@ -4186,6 +5228,130 @@
         ],
         "title": "MetricChange"
       },
+      "MissedEventIn": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "punch",
+              "defense"
+            ],
+            "title": "Event Type"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "time_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Time Ms"
+          },
+          "punch_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jab",
+                  "cross",
+                  "lead_hook",
+                  "rear_hook",
+                  "lead_uppercut",
+                  "rear_uppercut",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punch Type"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "potentially_landed",
+                  "blocked",
+                  "missed",
+                  "uncertain"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "target_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "head",
+                  "body",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Zone"
+          },
+          "defense_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high_guard",
+                  "block",
+                  "parry",
+                  "slip",
+                  "weave",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defense Type"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_type",
+          "player_id",
+          "time_ms"
+        ],
+        "title": "MissedEventIn",
+        "example": {
+          "event_type": "punch",
+          "player_id": "P1",
+          "punch_type": "jab",
+          "time_ms": 40200
+        }
+      },
       "OfficialScoreIn": {
         "properties": {
           "score_p1": {
@@ -4826,6 +5992,43 @@
         ],
         "title": "RefreshIn"
       },
+      "ResetConfirmIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token",
+            "description": "From the email"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "title": "ResetConfirmIn"
+      },
+      "ResetRequestIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "ResetRequestIn"
+      },
       "ResultRound": {
         "properties": {
           "round_number": {
@@ -4856,6 +6059,203 @@
           "source"
         ],
         "title": "ResultRound"
+      },
+      "RingCorners": {
+        "properties": {
+          "far": {
+            "$ref": "#/components/schemas/CornerPoint"
+          },
+          "right": {
+            "$ref": "#/components/schemas/CornerPoint"
+          },
+          "near": {
+            "$ref": "#/components/schemas/CornerPoint"
+          },
+          "left": {
+            "$ref": "#/components/schemas/CornerPoint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "far",
+          "right",
+          "near",
+          "left"
+        ],
+        "title": "RingCorners",
+        "description": "The four corners of the ring floor, on a frame of the video. \"near\" is the\ncorner closest to the camera."
+      },
+      "RingMapOut": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder"
+          },
+          "corners_changed": {
+            "type": "boolean",
+            "title": "Corners Changed",
+            "description": "true: the ring corners were edited after this map was made"
+          },
+          "near_ropes_limit": {
+            "type": "number",
+            "title": "Near Ropes Limit",
+            "description": "Closer to a rope than this share of the ring is near the ropes"
+          },
+          "match": {
+            "$ref": "#/components/schemas/RingNumbers"
+          },
+          "by_round": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RingNumbers"
+            },
+            "type": "object",
+            "title": "By Round"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/RingPosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "is_placeholder",
+          "corners_changed",
+          "near_ropes_limit",
+          "match",
+          "by_round",
+          "positions"
+        ],
+        "title": "RingMapOut"
+      },
+      "RingNumbers": {
+        "properties": {
+          "coverage": {
+            "type": "number",
+            "title": "Coverage",
+            "description": "Share of the time both positions are known"
+          },
+          "nearer_centre": {
+            "$ref": "#/components/schemas/RingShares"
+          },
+          "near_ropes": {
+            "$ref": "#/components/schemas/RingShares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "coverage",
+          "nearer_centre",
+          "near_ropes"
+        ],
+        "title": "RingNumbers"
+      },
+      "RingPosition": {
+        "properties": {
+          "time_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Time Ms"
+          },
+          "P1": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number",
+                  "maximum": 1.3,
+                  "minimum": -0.3
+                },
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1",
+            "description": "null when the position is not known"
+          },
+          "P2": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number",
+                  "maximum": 1.3,
+                  "minimum": -0.3
+                },
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2"
+          },
+          "P1_seen": {
+            "type": "boolean",
+            "title": "P1 Seen",
+            "description": "false: hidden, so the position was filled in"
+          },
+          "P2_seen": {
+            "type": "boolean",
+            "title": "P2 Seen"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time_ms",
+          "P1",
+          "P2",
+          "P1_seen",
+          "P2_seen"
+        ],
+        "title": "RingPosition",
+        "description": "Where both boxers stand at one moment, as [x, y]. One side of the ring is\n1.0 long: far corner [0, 0], right [1, 0], near [1, 1], left [0, 1]."
+      },
+      "RingShares": {
+        "properties": {
+          "P1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1"
+          },
+          "P2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "P1",
+          "P2"
+        ],
+        "title": "RingShares",
+        "description": "Shares from 0 to 1. null if both boxers were never seen together."
       },
       "RoundAssessment": {
         "properties": {
@@ -5283,6 +6683,251 @@
         ],
         "title": "SeedsOut"
       },
+      "ShareLinkCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "include_video": {
+            "type": "boolean",
+            "title": "Include Video"
+          },
+          "coach_report_for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Report For"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Shown only now. It cannot be read again later"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "include_video",
+          "coach_report_for",
+          "created_at",
+          "expires_at",
+          "url"
+        ],
+        "title": "ShareLinkCreated"
+      },
+      "ShareLinkIn": {
+        "properties": {
+          "expires_in_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "default": 7
+          },
+          "include_video": {
+            "type": "boolean",
+            "title": "Include Video",
+            "default": false
+          },
+          "coach_report_for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Report For",
+            "description": "Whose coach report the visitor may read"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ShareLinkIn"
+      },
+      "ShareLinkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "include_video": {
+            "type": "boolean",
+            "title": "Include Video"
+          },
+          "coach_report_for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Report For"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "include_video",
+          "coach_report_for",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "ShareLinkOut"
+      },
+      "SharedOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "pipeline_release": {
+            "type": "string",
+            "title": "Pipeline Release"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "description": "true = fake data for building the apps. Show this to the user"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerSummary"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRound"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "scoring_overview": {
+            "items": {
+              "$ref": "#/components/schemas/ScoringOverview"
+            },
+            "type": "array",
+            "title": "Scoring Overview"
+          },
+          "disclaimer_code": {
+            "type": "string",
+            "title": "Disclaimer Code",
+            "default": "AI_ASSIST_NOT_OFFICIAL"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "match_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Date"
+          },
+          "coach_reports": {
+            "items": {
+              "$ref": "#/components/schemas/CoachReport"
+            },
+            "type": "array",
+            "title": "Coach Reports"
+          },
+          "ring_map": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RingMapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video",
+            "description": "A video link, valid 60 minutes"
+          },
+          "link_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Link Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "pipeline_release",
+          "is_placeholder",
+          "players",
+          "rounds",
+          "scoring_overview",
+          "title",
+          "match_date",
+          "coach_reports",
+          "ring_map",
+          "video",
+          "link_expires_at"
+        ],
+        "title": "SharedOut"
+      },
       "SignedPart": {
         "properties": {
           "part_number": {
@@ -5633,6 +7278,18 @@
               }
             ],
             "title": "New Password"
+          },
+          "allow_training": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Training",
+            "description": "May this user's corrections train the AI?"
           }
         },
         "additionalProperties": false,
@@ -5711,6 +7368,10 @@
             "type": "string",
             "title": "Role"
           },
+          "allow_training": {
+            "type": "boolean",
+            "title": "Allow Training"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -5723,6 +7384,7 @@
           "email",
           "display_name",
           "role",
+          "allow_training",
           "created_at"
         ],
         "title": "UserOut"

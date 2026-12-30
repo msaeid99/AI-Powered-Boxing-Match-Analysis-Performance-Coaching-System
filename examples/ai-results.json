@@ -1,0 +1,4144 @@
+{
+  "events": [
+    {
+      "event_id": "4e8a77cc-db76-5d84-8f20-59dd2ed17644",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 1300,
+      "peak_time_ms": 1500,
+      "end_time_ms": 1730,
+      "start_frame": 39,
+      "peak_frame": 45,
+      "end_frame": 52,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.77,
+      "confidences": {
+        "spot": 0.91,
+        "type": 0.74,
+        "hand": 0.91,
+        "target": 0.6,
+        "outcome": 0.69
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "4bb58cba-3495-5b65-a801-9301bff5cf86",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 1390,
+      "peak_time_ms": 1540,
+      "end_time_ms": 1690,
+      "start_frame": 42,
+      "peak_frame": 46,
+      "end_frame": 51,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "slip",
+      "related_event_id": "4e8a77cc-db76-5d84-8f20-59dd2ed17644",
+      "combination_id": null,
+      "confidence": 0.69,
+      "confidences": {
+        "type": 0.69
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "3b77d113-adce-5e5c-b352-3004f7c3193e",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 3205,
+      "peak_time_ms": 3405,
+      "end_time_ms": 3635,
+      "start_frame": 96,
+      "peak_frame": 102,
+      "end_frame": 109,
+      "punch_type": "lead_uppercut",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "bff9448b-5359-5bb6-89dc-a9f3f1317d3b",
+      "confidence": 0.76,
+      "confidences": {
+        "spot": 0.87,
+        "type": 0.82,
+        "hand": 0.8,
+        "target": 0.69,
+        "outcome": 0.63
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "442be7d3-045b-557c-a834-a8d127a06864",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 3295,
+      "peak_time_ms": 3445,
+      "end_time_ms": 3595,
+      "start_frame": 99,
+      "peak_frame": 103,
+      "end_frame": 108,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "parry",
+      "related_event_id": "3b77d113-adce-5e5c-b352-3004f7c3193e",
+      "combination_id": null,
+      "confidence": 0.63,
+      "confidences": {
+        "type": 0.63
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "a12815fd-7cc9-5b1d-9c6c-696862cc2ecf",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 3838,
+      "peak_time_ms": 4038,
+      "end_time_ms": 4268,
+      "start_frame": 115,
+      "peak_frame": 121,
+      "end_frame": 128,
+      "punch_type": "cross",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "bff9448b-5359-5bb6-89dc-a9f3f1317d3b",
+      "confidence": 0.71,
+      "confidences": {
+        "spot": 0.7,
+        "type": 0.76,
+        "hand": 0.68,
+        "target": 0.8,
+        "outcome": 0.61
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 4500,
+      "peak_time_ms": 4700,
+      "end_time_ms": 4930,
+      "start_frame": 135,
+      "peak_frame": 141,
+      "end_frame": 148,
+      "punch_type": "cross",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "body",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "bff9448b-5359-5bb6-89dc-a9f3f1317d3b",
+      "confidence": 0.78,
+      "confidences": {
+        "spot": 0.75,
+        "type": 0.82,
+        "hand": 0.7,
+        "target": 0.96,
+        "outcome": 0.67
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "270a3083-5e4a-57fd-bc3e-a0aeed974076",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 4590,
+      "peak_time_ms": 4740,
+      "end_time_ms": 4890,
+      "start_frame": 138,
+      "peak_frame": 142,
+      "end_frame": 147,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "high_guard",
+      "related_event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+      "combination_id": null,
+      "confidence": 0.67,
+      "confidences": {
+        "type": 0.67
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "9f6eb081-bde4-5604-9650-91e8e4b14647",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 6008,
+      "peak_time_ms": 6208,
+      "end_time_ms": 6438,
+      "start_frame": 180,
+      "peak_frame": 186,
+      "end_frame": 193,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "ea34b2f3-d268-529b-88dd-9e2a9581d339",
+      "confidence": 0.78,
+      "confidences": {
+        "spot": 0.68,
+        "type": 0.83,
+        "hand": 0.77,
+        "target": 0.95,
+        "outcome": 0.65
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "cb31fa5f-bf9d-512f-8f2e-7e11689567b9",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 6098,
+      "peak_time_ms": 6248,
+      "end_time_ms": 6398,
+      "start_frame": 183,
+      "peak_frame": 187,
+      "end_frame": 192,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "parry",
+      "related_event_id": "9f6eb081-bde4-5604-9650-91e8e4b14647",
+      "combination_id": null,
+      "confidence": 0.65,
+      "confidences": {
+        "type": 0.65
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "b77ae7c5-90e1-5c92-be3c-fd3e6a7a780c",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 6555,
+      "peak_time_ms": 6755,
+      "end_time_ms": 6985,
+      "start_frame": 197,
+      "peak_frame": 203,
+      "end_frame": 210,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "uncertain",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "ea34b2f3-d268-529b-88dd-9e2a9581d339",
+      "confidence": 0.83,
+      "confidences": {
+        "spot": 0.78,
+        "type": 0.84,
+        "hand": 0.97,
+        "target": 0.64,
+        "outcome": 0.94
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "81820747-da28-5da5-aa5a-3d05e908163e",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 7096,
+      "peak_time_ms": 7296,
+      "end_time_ms": 7526,
+      "start_frame": 213,
+      "peak_frame": 219,
+      "end_frame": 226,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "body",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "ea34b2f3-d268-529b-88dd-9e2a9581d339",
+      "confidence": 0.67,
+      "confidences": {
+        "spot": 0.7,
+        "type": 0.64,
+        "hand": 0.6,
+        "target": 0.85,
+        "outcome": 0.56
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "06ca9791-ee2e-5f79-8459-ae5fd3ef5c7f",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 9619,
+      "peak_time_ms": 9819,
+      "end_time_ms": 10049,
+      "start_frame": 289,
+      "peak_frame": 295,
+      "end_frame": 301,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "body",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.71,
+      "confidences": {
+        "spot": 0.79,
+        "type": 0.62,
+        "hand": 0.78,
+        "target": 0.58,
+        "outcome": 0.8
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "bb1e20d1-a9a8-5644-831e-2da06ec5949b",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 9709,
+      "peak_time_ms": 9859,
+      "end_time_ms": 10009,
+      "start_frame": 291,
+      "peak_frame": 296,
+      "end_frame": 300,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "weave",
+      "related_event_id": "06ca9791-ee2e-5f79-8459-ae5fd3ef5c7f",
+      "combination_id": null,
+      "confidence": 0.8,
+      "confidences": {
+        "type": 0.8
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "c03c9748-d72f-5c8f-939b-feb27d749fa3",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 12742,
+      "peak_time_ms": 12942,
+      "end_time_ms": 13172,
+      "start_frame": 382,
+      "peak_frame": 388,
+      "end_frame": 395,
+      "punch_type": "unknown",
+      "hand": "unknown",
+      "hand_side": "unknown",
+      "target_zone": "body",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "7aaacdf8-2230-5c11-aab7-6ea52500f4a1",
+      "confidence": 0.79,
+      "confidences": {
+        "spot": 0.61,
+        "type": 0.81,
+        "hand": 0.89,
+        "target": 0.7,
+        "outcome": 0.94
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "f7f01994-8719-5621-935a-e9d3f2c2e223",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 13240,
+      "peak_time_ms": 13440,
+      "end_time_ms": 13670,
+      "start_frame": 397,
+      "peak_frame": 403,
+      "end_frame": 410,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "7aaacdf8-2230-5c11-aab7-6ea52500f4a1",
+      "confidence": 0.67,
+      "confidences": {
+        "spot": 0.78,
+        "type": 0.68,
+        "hand": 0.58,
+        "target": 0.67,
+        "outcome": 0.65
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "44e95199-f9a4-57fe-a84e-f1772421aed6",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 13599,
+      "peak_time_ms": 13799,
+      "end_time_ms": 14029,
+      "start_frame": 408,
+      "peak_frame": 414,
+      "end_frame": 421,
+      "punch_type": "rear_hook",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "7aaacdf8-2230-5c11-aab7-6ea52500f4a1",
+      "confidence": 0.77,
+      "confidences": {
+        "spot": 0.81,
+        "type": 0.63,
+        "hand": 0.78,
+        "target": 0.86,
+        "outcome": 0.78
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "e6c571da-f3bc-5d84-b51b-bfffd47c64c3",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 15981,
+      "peak_time_ms": 16181,
+      "end_time_ms": 16411,
+      "start_frame": 479,
+      "peak_frame": 485,
+      "end_frame": 492,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "3a08c5de-4fdf-55d0-a3cd-d6eba1299049",
+      "confidence": 0.69,
+      "confidences": {
+        "spot": 0.57,
+        "type": 0.85,
+        "hand": 0.64,
+        "target": 0.61,
+        "outcome": 0.76
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "bcd3c7ea-7d6d-5c2b-b398-af179280148f",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 16071,
+      "peak_time_ms": 16221,
+      "end_time_ms": 16371,
+      "start_frame": 482,
+      "peak_frame": 487,
+      "end_frame": 491,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "weave",
+      "related_event_id": "e6c571da-f3bc-5d84-b51b-bfffd47c64c3",
+      "combination_id": null,
+      "confidence": 0.76,
+      "confidences": {
+        "type": 0.76
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "3491d7e2-8dc4-5121-823c-912ef8847332",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 16447,
+      "peak_time_ms": 16647,
+      "end_time_ms": 16877,
+      "start_frame": 493,
+      "peak_frame": 499,
+      "end_frame": 506,
+      "punch_type": "rear_hook",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "3a08c5de-4fdf-55d0-a3cd-d6eba1299049",
+      "confidence": 0.79,
+      "confidences": {
+        "spot": 0.74,
+        "type": 0.95,
+        "hand": 0.75,
+        "target": 0.86,
+        "outcome": 0.65
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "c168fb9f-fcee-5441-bdc5-5169c440f153",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 18527,
+      "peak_time_ms": 18727,
+      "end_time_ms": 18957,
+      "start_frame": 556,
+      "peak_frame": 562,
+      "end_frame": 569,
+      "punch_type": "unknown",
+      "hand": "unknown",
+      "hand_side": "unknown",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.73,
+      "confidences": {
+        "spot": 0.88,
+        "type": 0.73,
+        "hand": 0.8,
+        "target": 0.7,
+        "outcome": 0.56
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 21465,
+      "peak_time_ms": 21665,
+      "end_time_ms": 21895,
+      "start_frame": 644,
+      "peak_frame": 650,
+      "end_frame": 657,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "95445728-1f62-5724-9a3b-99257f48e08e",
+      "confidence": 0.81,
+      "confidences": {
+        "spot": 0.7,
+        "type": 0.73,
+        "hand": 0.96,
+        "target": 0.71,
+        "outcome": 0.94
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "28bdeefd-1e47-59d2-ac52-b3bd9b9b3e0e",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 21854,
+      "peak_time_ms": 22054,
+      "end_time_ms": 22284,
+      "start_frame": 656,
+      "peak_frame": 662,
+      "end_frame": 669,
+      "punch_type": "unknown",
+      "hand": "unknown",
+      "hand_side": "unknown",
+      "target_zone": "head",
+      "outcome": "uncertain",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "95445728-1f62-5724-9a3b-99257f48e08e",
+      "confidence": 0.78,
+      "confidences": {
+        "spot": 0.68,
+        "type": 0.61,
+        "hand": 0.96,
+        "target": 0.86,
+        "outcome": 0.79
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "5e1e0b54-3f7e-50e7-828a-d54cac86bcd1",
+      "round_number": 1,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 24092,
+      "peak_time_ms": 24292,
+      "end_time_ms": 24522,
+      "start_frame": 723,
+      "peak_frame": 729,
+      "end_frame": 736,
+      "punch_type": "lead_uppercut",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "body",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.77,
+      "confidences": {
+        "spot": 0.74,
+        "type": 0.73,
+        "hand": 0.87,
+        "target": 0.58,
+        "outcome": 0.95
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "5c94dca6-0a76-557c-ba03-d341f771d84a",
+      "round_number": 1,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 24182,
+      "peak_time_ms": 24332,
+      "end_time_ms": 24482,
+      "start_frame": 725,
+      "peak_frame": 730,
+      "end_frame": 734,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "block",
+      "related_event_id": "5e1e0b54-3f7e-50e7-828a-d54cac86bcd1",
+      "combination_id": null,
+      "confidence": 0.95,
+      "confidences": {
+        "type": 0.95
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "e5c79909-e60d-5a76-b70a-135953145eda",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 30751,
+      "peak_time_ms": 30951,
+      "end_time_ms": 31181,
+      "start_frame": 923,
+      "peak_frame": 929,
+      "end_frame": 935,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "916c3ac3-566c-5156-9646-33347c20a746",
+      "confidence": 0.78,
+      "confidences": {
+        "spot": 0.87,
+        "type": 0.6,
+        "hand": 0.69,
+        "target": 0.93,
+        "outcome": 0.8
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "aba4cf5d-728d-5b3f-b3a7-35d98e51a832",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 30841,
+      "peak_time_ms": 30991,
+      "end_time_ms": 31141,
+      "start_frame": 925,
+      "peak_frame": 930,
+      "end_frame": 934,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "block",
+      "related_event_id": "e5c79909-e60d-5a76-b70a-135953145eda",
+      "combination_id": null,
+      "confidence": 0.8,
+      "confidences": {
+        "type": 0.8
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 31307,
+      "peak_time_ms": 31507,
+      "end_time_ms": 31737,
+      "start_frame": 939,
+      "peak_frame": 945,
+      "end_frame": 952,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "916c3ac3-566c-5156-9646-33347c20a746",
+      "confidence": 0.79,
+      "confidences": {
+        "spot": 0.68,
+        "type": 0.93,
+        "hand": 0.74,
+        "target": 0.89,
+        "outcome": 0.7
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "3a97c792-bf4c-5233-a8b7-4f46881a6a9d",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 34208,
+      "peak_time_ms": 34408,
+      "end_time_ms": 34638,
+      "start_frame": 1026,
+      "peak_frame": 1032,
+      "end_frame": 1039,
+      "punch_type": "lead_uppercut",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "potentially_landed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.74,
+      "confidences": {
+        "spot": 0.7,
+        "type": 0.77,
+        "hand": 0.95,
+        "target": 0.57,
+        "outcome": 0.69
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "bd62ffb8-d709-55c6-81f2-acf9f074f9d0",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 36650,
+      "peak_time_ms": 36850,
+      "end_time_ms": 37080,
+      "start_frame": 1100,
+      "peak_frame": 1106,
+      "end_frame": 1112,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "77413157-d3d8-54df-acb6-5df08106a575",
+      "confidence": 0.72,
+      "confidences": {
+        "spot": 0.61,
+        "type": 0.79,
+        "hand": 0.61,
+        "target": 0.84,
+        "outcome": 0.75
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "60e4b1a1-77d8-5ef5-a5a5-45e34e75e590",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 36740,
+      "peak_time_ms": 36890,
+      "end_time_ms": 37040,
+      "start_frame": 1102,
+      "peak_frame": 1107,
+      "end_frame": 1111,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "parry",
+      "related_event_id": "bd62ffb8-d709-55c6-81f2-acf9f074f9d0",
+      "combination_id": null,
+      "confidence": 0.75,
+      "confidences": {
+        "type": 0.75
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "e69d2c8d-8e38-5d0b-ac57-3af08c8385cb",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 37273,
+      "peak_time_ms": 37473,
+      "end_time_ms": 37703,
+      "start_frame": 1118,
+      "peak_frame": 1124,
+      "end_frame": 1131,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "77413157-d3d8-54df-acb6-5df08106a575",
+      "confidence": 0.78,
+      "confidences": {
+        "spot": 0.83,
+        "type": 0.96,
+        "hand": 0.68,
+        "target": 0.75,
+        "outcome": 0.68
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "9404e0f4-8685-545e-83dd-523aae8f14df",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 37363,
+      "peak_time_ms": 37513,
+      "end_time_ms": 37663,
+      "start_frame": 1121,
+      "peak_frame": 1125,
+      "end_frame": 1130,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "slip",
+      "related_event_id": "e69d2c8d-8e38-5d0b-ac57-3af08c8385cb",
+      "combination_id": null,
+      "confidence": 0.68,
+      "confidences": {
+        "type": 0.68
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "b1251c30-a540-59cf-93c2-bfaa20d95a15",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 40800,
+      "peak_time_ms": 41000,
+      "end_time_ms": 41230,
+      "start_frame": 1224,
+      "peak_frame": 1230,
+      "end_frame": 1237,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "body",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "e0db9e30-681a-516e-bd2f-b457406a5921",
+      "confidence": 0.73,
+      "confidences": {
+        "spot": 0.76,
+        "type": 0.95,
+        "hand": 0.68,
+        "target": 0.65,
+        "outcome": 0.61
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "17f29dc5-e820-5088-bc72-d7c71515474d",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 40890,
+      "peak_time_ms": 41040,
+      "end_time_ms": 41190,
+      "start_frame": 1227,
+      "peak_frame": 1231,
+      "end_frame": 1236,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "parry",
+      "related_event_id": "b1251c30-a540-59cf-93c2-bfaa20d95a15",
+      "combination_id": null,
+      "confidence": 0.61,
+      "confidences": {
+        "type": 0.61
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "308a0b87-282b-51f1-8c7b-ee8f29fd6405",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 41323,
+      "peak_time_ms": 41523,
+      "end_time_ms": 41753,
+      "start_frame": 1240,
+      "peak_frame": 1246,
+      "end_frame": 1253,
+      "punch_type": "cross",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "head",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "e0db9e30-681a-516e-bd2f-b457406a5921",
+      "confidence": 0.74,
+      "confidences": {
+        "spot": 0.87,
+        "type": 0.63,
+        "hand": 0.92,
+        "target": 0.74,
+        "outcome": 0.56
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "f318a6c5-f643-5991-adaf-4f469201dbf1",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 41413,
+      "peak_time_ms": 41563,
+      "end_time_ms": 41713,
+      "start_frame": 1242,
+      "peak_frame": 1247,
+      "end_frame": 1251,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "block",
+      "related_event_id": "308a0b87-282b-51f1-8c7b-ee8f29fd6405",
+      "combination_id": null,
+      "confidence": 0.56,
+      "confidences": {
+        "type": 0.56
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "429d30dd-22e3-5b69-985f-b548fa2fb285",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 44184,
+      "peak_time_ms": 44384,
+      "end_time_ms": 44614,
+      "start_frame": 1326,
+      "peak_frame": 1332,
+      "end_frame": 1338,
+      "punch_type": "rear_hook",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "head",
+      "outcome": "missed",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "71df1607-0bea-536e-8341-dcf19a27e9fa",
+      "confidence": 0.69,
+      "confidences": {
+        "spot": 0.69,
+        "type": 0.65,
+        "hand": 0.95,
+        "target": 0.61,
+        "outcome": 0.57
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "f1a90766-d7f7-56d8-962d-046fcb3dc8f5",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 44812,
+      "peak_time_ms": 45012,
+      "end_time_ms": 45242,
+      "start_frame": 1344,
+      "peak_frame": 1350,
+      "end_frame": 1357,
+      "punch_type": "cross",
+      "hand": "rear",
+      "hand_side": "right",
+      "target_zone": "body",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "71df1607-0bea-536e-8341-dcf19a27e9fa",
+      "confidence": 0.74,
+      "confidences": {
+        "spot": 0.85,
+        "type": 0.67,
+        "hand": 0.74,
+        "target": 0.69,
+        "outcome": 0.73
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "3ff1c771-9b66-5e93-b580-20cec812d01a",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "defense",
+      "start_time_ms": 44902,
+      "peak_time_ms": 45052,
+      "end_time_ms": 45202,
+      "start_frame": 1347,
+      "peak_frame": 1352,
+      "end_frame": 1356,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "block",
+      "related_event_id": "f1a90766-d7f7-56d8-962d-046fcb3dc8f5",
+      "combination_id": null,
+      "confidence": 0.73,
+      "confidences": {
+        "type": 0.73
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "91ac0b38-e559-57a6-a06b-8a04721eb6a2",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 47942,
+      "peak_time_ms": 48142,
+      "end_time_ms": 48372,
+      "start_frame": 1438,
+      "peak_frame": 1444,
+      "end_frame": 1451,
+      "punch_type": "lead_hook",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "uncertain",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "aee0ae1c-dfc8-561d-bac9-5dddc8b6b149",
+      "confidence": 0.75,
+      "confidences": {
+        "spot": 0.57,
+        "type": 0.89,
+        "hand": 0.82,
+        "target": 0.61,
+        "outcome": 0.84
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "8fcbd519-43e8-5ade-9a51-1a4b5741da52",
+      "round_number": 2,
+      "player_id": "P2",
+      "opponent_id": "P1",
+      "event_type": "punch",
+      "start_time_ms": 48508,
+      "peak_time_ms": 48708,
+      "end_time_ms": 48938,
+      "start_frame": 1455,
+      "peak_frame": 1461,
+      "end_frame": 1468,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": "aee0ae1c-dfc8-561d-bac9-5dddc8b6b149",
+      "confidence": 0.77,
+      "confidences": {
+        "spot": 0.67,
+        "type": 0.97,
+        "hand": 0.58,
+        "target": 0.78,
+        "outcome": 0.87
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "ae5f742c-86b0-582c-915f-1ca755d79e92",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "defense",
+      "start_time_ms": 48598,
+      "peak_time_ms": 48748,
+      "end_time_ms": 48898,
+      "start_frame": 1458,
+      "peak_frame": 1462,
+      "end_frame": 1467,
+      "punch_type": null,
+      "hand": null,
+      "hand_side": null,
+      "target_zone": null,
+      "outcome": null,
+      "defense_type": "high_guard",
+      "related_event_id": "8fcbd519-43e8-5ade-9a51-1a4b5741da52",
+      "combination_id": null,
+      "confidence": 0.87,
+      "confidences": {
+        "type": 0.87
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    },
+    {
+      "event_id": "5c838049-7696-52fe-91c5-475b3562aba1",
+      "round_number": 2,
+      "player_id": "P1",
+      "opponent_id": "P2",
+      "event_type": "punch",
+      "start_time_ms": 51451,
+      "peak_time_ms": 51651,
+      "end_time_ms": 51881,
+      "start_frame": 1544,
+      "peak_frame": 1550,
+      "end_frame": 1556,
+      "punch_type": "jab",
+      "hand": "lead",
+      "hand_side": "left",
+      "target_zone": "head",
+      "outcome": "blocked",
+      "defense_type": null,
+      "related_event_id": null,
+      "combination_id": null,
+      "confidence": 0.75,
+      "confidences": {
+        "spot": 0.78,
+        "type": 0.78,
+        "hand": 0.68,
+        "target": 0.66,
+        "outcome": 0.84
+      },
+      "source_model_version": {
+        "spotter": "stub",
+        "classifier": "stub",
+        "outcome": "stub"
+      },
+      "flags": [
+        "stub"
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "combination_id": "bff9448b-5359-5bb6-89dc-a9f3f1317d3b",
+      "player_id": "P2",
+      "round_number": 1,
+      "event_ids": [
+        "3b77d113-adce-5e5c-b352-3004f7c3193e",
+        "a12815fd-7cc9-5b1d-9c6c-696862cc2ecf",
+        "0ea0ecc1-aaba-541c-ab97-375be51fec6c"
+      ],
+      "pattern": "lead_uppercut-cross-cross",
+      "start_time_ms": 3205,
+      "end_time_ms": 4930
+    },
+    {
+      "combination_id": "ea34b2f3-d268-529b-88dd-9e2a9581d339",
+      "player_id": "P1",
+      "round_number": 1,
+      "event_ids": [
+        "9f6eb081-bde4-5604-9650-91e8e4b14647",
+        "b77ae7c5-90e1-5c92-be3c-fd3e6a7a780c",
+        "81820747-da28-5da5-aa5a-3d05e908163e"
+      ],
+      "pattern": "lead_hook-jab-jab",
+      "start_time_ms": 6008,
+      "end_time_ms": 7526
+    },
+    {
+      "combination_id": "7aaacdf8-2230-5c11-aab7-6ea52500f4a1",
+      "player_id": "P1",
+      "round_number": 1,
+      "event_ids": [
+        "c03c9748-d72f-5c8f-939b-feb27d749fa3",
+        "f7f01994-8719-5621-935a-e9d3f2c2e223",
+        "44e95199-f9a4-57fe-a84e-f1772421aed6"
+      ],
+      "pattern": "unknown-jab-rear_hook",
+      "start_time_ms": 12742,
+      "end_time_ms": 14029
+    },
+    {
+      "combination_id": "3a08c5de-4fdf-55d0-a3cd-d6eba1299049",
+      "player_id": "P1",
+      "round_number": 1,
+      "event_ids": [
+        "e6c571da-f3bc-5d84-b51b-bfffd47c64c3",
+        "3491d7e2-8dc4-5121-823c-912ef8847332"
+      ],
+      "pattern": "lead_hook-rear_hook",
+      "start_time_ms": 15981,
+      "end_time_ms": 16877
+    },
+    {
+      "combination_id": "95445728-1f62-5724-9a3b-99257f48e08e",
+      "player_id": "P2",
+      "round_number": 1,
+      "event_ids": [
+        "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+        "28bdeefd-1e47-59d2-ac52-b3bd9b9b3e0e"
+      ],
+      "pattern": "lead_hook-unknown",
+      "start_time_ms": 21465,
+      "end_time_ms": 22284
+    },
+    {
+      "combination_id": "916c3ac3-566c-5156-9646-33347c20a746",
+      "player_id": "P2",
+      "round_number": 2,
+      "event_ids": [
+        "e5c79909-e60d-5a76-b70a-135953145eda",
+        "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a"
+      ],
+      "pattern": "jab-lead_hook",
+      "start_time_ms": 30751,
+      "end_time_ms": 31737
+    },
+    {
+      "combination_id": "77413157-d3d8-54df-acb6-5df08106a575",
+      "player_id": "P1",
+      "round_number": 2,
+      "event_ids": [
+        "bd62ffb8-d709-55c6-81f2-acf9f074f9d0",
+        "e69d2c8d-8e38-5d0b-ac57-3af08c8385cb"
+      ],
+      "pattern": "jab-jab",
+      "start_time_ms": 36650,
+      "end_time_ms": 37703
+    },
+    {
+      "combination_id": "e0db9e30-681a-516e-bd2f-b457406a5921",
+      "player_id": "P1",
+      "round_number": 2,
+      "event_ids": [
+        "b1251c30-a540-59cf-93c2-bfaa20d95a15",
+        "308a0b87-282b-51f1-8c7b-ee8f29fd6405"
+      ],
+      "pattern": "lead_hook-cross",
+      "start_time_ms": 40800,
+      "end_time_ms": 41753
+    },
+    {
+      "combination_id": "71df1607-0bea-536e-8341-dcf19a27e9fa",
+      "player_id": "P1",
+      "round_number": 2,
+      "event_ids": [
+        "429d30dd-22e3-5b69-985f-b548fa2fb285",
+        "f1a90766-d7f7-56d8-962d-046fcb3dc8f5"
+      ],
+      "pattern": "rear_hook-cross",
+      "start_time_ms": 44184,
+      "end_time_ms": 45242
+    },
+    {
+      "combination_id": "aee0ae1c-dfc8-561d-bac9-5dddc8b6b149",
+      "player_id": "P2",
+      "round_number": 2,
+      "event_ids": [
+        "91ac0b38-e559-57a6-a06b-8a04721eb6a2",
+        "8fcbd519-43e8-5ade-9a51-1a4b5741da52"
+      ],
+      "pattern": "lead_hook-jab",
+      "start_time_ms": 47942,
+      "end_time_ms": 48938
+    }
+  ],
+  "analytics": {
+    "metrics_catalog_version": "1.0.0",
+    "rounds": [
+      {
+        "round_number": 1,
+        "start_ms": 0,
+        "end_ms": 25000,
+        "source": "manual"
+      },
+      {
+        "round_number": 2,
+        "start_ms": 30000,
+        "end_ms": 55000,
+        "source": "manual"
+      }
+    ],
+    "players": [
+      {
+        "player_id": "P1",
+        "match": [
+          {
+            "metric_key": "M01",
+            "value": 18.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M01"
+          },
+          {
+            "metric_key": "M02",
+            "value": 21.6,
+            "unit": "per_min",
+            "numerator": 18.0,
+            "denominator": 0.8333,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M02"
+          },
+          {
+            "metric_key": "M03",
+            "value": 6.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M03"
+          },
+          {
+            "metric_key": "M04",
+            "value": 2.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M04"
+          },
+          {
+            "metric_key": "M05",
+            "value": 3.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M05"
+          },
+          {
+            "metric_key": "M06",
+            "value": 3.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M06"
+          },
+          {
+            "metric_key": "M07",
+            "value": 2.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M07"
+          },
+          {
+            "metric_key": "M08",
+            "value": 0.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M08"
+          },
+          {
+            "metric_key": "M09",
+            "value": 0.6875,
+            "unit": "ratio",
+            "numerator": 11.0,
+            "denominator": 16.0,
+            "sample_size": 16,
+            "coverage": 0.8889,
+            "reliability": 0.5689,
+            "definition_ref": "track_03/M09"
+          },
+          {
+            "metric_key": "M10",
+            "value": 0.7222,
+            "unit": "ratio",
+            "numerator": 13.0,
+            "denominator": 18.0,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M10"
+          },
+          {
+            "metric_key": "M11",
+            "value": 0.2941,
+            "unit": "ratio",
+            "numerator": 5.0,
+            "denominator": 17.0,
+            "sample_size": 17,
+            "coverage": 0.9444,
+            "reliability": 0.6422,
+            "definition_ref": "track_03/M11"
+          },
+          {
+            "metric_key": "M12",
+            "value": 0.2353,
+            "unit": "ratio",
+            "numerator": 4.0,
+            "denominator": 17.0,
+            "sample_size": 17,
+            "coverage": 0.9444,
+            "reliability": 0.6422,
+            "definition_ref": "track_03/M12"
+          },
+          {
+            "metric_key": "M13",
+            "value": 0.4706,
+            "unit": "ratio",
+            "numerator": 8.0,
+            "denominator": 17.0,
+            "sample_size": 17,
+            "coverage": 0.9444,
+            "reliability": 0.6422,
+            "definition_ref": "track_03/M13"
+          },
+          {
+            "metric_key": "M14",
+            "value": 6.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 6,
+            "coverage": 1.0,
+            "reliability": 0.24,
+            "definition_ref": "track_03/M14"
+          },
+          {
+            "metric_key": "M15",
+            "value": 2.3333,
+            "unit": "count",
+            "numerator": 14.0,
+            "denominator": 6.0,
+            "sample_size": 6,
+            "coverage": 1.0,
+            "reliability": 0.24,
+            "definition_ref": "track_03/M15"
+          },
+          {
+            "metric_key": "M16",
+            "value": 0.2222,
+            "unit": "ratio",
+            "numerator": 4.0,
+            "denominator": 18.0,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M16"
+          },
+          {
+            "metric_key": "M17",
+            "value": 0.4634,
+            "unit": "ratio",
+            "numerator": 23.1712,
+            "denominator": 50.0,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M17"
+          },
+          {
+            "metric_key": "M18",
+            "value": 4.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 6,
+            "coverage": 1.0,
+            "reliability": 0.24,
+            "definition_ref": "track_03/M18"
+          },
+          {
+            "metric_key": "M19",
+            "value": 0.5455,
+            "unit": "ratio",
+            "numerator": 6.0,
+            "denominator": 11.0,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M19"
+          },
+          {
+            "metric_key": "M20",
+            "value": 411.726,
+            "unit": "ms",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M20"
+          },
+          {
+            "metric_key": "M21",
+            "value": 0.6207,
+            "unit": "ratio",
+            "numerator": 31.0335,
+            "denominator": 50.0,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M21"
+          },
+          {
+            "metric_key": "M22",
+            "value": 70.2584,
+            "unit": "torso_units",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M22"
+          },
+          {
+            "metric_key": "M23",
+            "value": 2.5462,
+            "unit": "torso_units",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M23"
+          },
+          {
+            "metric_key": "M24",
+            "value": 0.3333,
+            "unit": "ratio",
+            "numerator": 3.0,
+            "denominator": 9.0,
+            "sample_size": 9,
+            "coverage": 0.8182,
+            "reliability": 0.2945,
+            "definition_ref": "track_03/M24"
+          },
+          {
+            "metric_key": "M25",
+            "value": 0.8,
+            "unit": "ratio",
+            "numerator": 19.2,
+            "denominator": 24.0,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M25"
+          }
+        ],
+        "by_round": {
+          "1": [
+            {
+              "metric_key": "M01",
+              "value": 10.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M01"
+            },
+            {
+              "metric_key": "M02",
+              "value": 24.0,
+              "unit": "per_min",
+              "numerator": 10.0,
+              "denominator": 0.4167,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M02"
+            },
+            {
+              "metric_key": "M03",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M03"
+            },
+            {
+              "metric_key": "M04",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M04"
+            },
+            {
+              "metric_key": "M05",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M05"
+            },
+            {
+              "metric_key": "M06",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M06"
+            },
+            {
+              "metric_key": "M07",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M07"
+            },
+            {
+              "metric_key": "M08",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M08"
+            },
+            {
+              "metric_key": "M09",
+              "value": 0.75,
+              "unit": "ratio",
+              "numerator": 6.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 0.8,
+              "reliability": 0.256,
+              "definition_ref": "track_03/M09"
+            },
+            {
+              "metric_key": "M10",
+              "value": 0.7,
+              "unit": "ratio",
+              "numerator": 7.0,
+              "denominator": 10.0,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M10"
+            },
+            {
+              "metric_key": "M11",
+              "value": 0.4444,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 9.0,
+              "sample_size": 9,
+              "coverage": 0.9,
+              "reliability": 0.324,
+              "definition_ref": "track_03/M11"
+            },
+            {
+              "metric_key": "M12",
+              "value": 0.1111,
+              "unit": "ratio",
+              "numerator": 1.0,
+              "denominator": 9.0,
+              "sample_size": 9,
+              "coverage": 0.9,
+              "reliability": 0.324,
+              "definition_ref": "track_03/M12"
+            },
+            {
+              "metric_key": "M13",
+              "value": 0.4444,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 9.0,
+              "sample_size": 9,
+              "coverage": 0.9,
+              "reliability": 0.324,
+              "definition_ref": "track_03/M13"
+            },
+            {
+              "metric_key": "M14",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 3,
+              "coverage": 1.0,
+              "reliability": 0.12,
+              "definition_ref": "track_03/M14"
+            },
+            {
+              "metric_key": "M15",
+              "value": 2.6667,
+              "unit": "count",
+              "numerator": 8.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 1.0,
+              "reliability": 0.12,
+              "definition_ref": "track_03/M15"
+            },
+            {
+              "metric_key": "M16",
+              "value": 0.2,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 10.0,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M16"
+            },
+            {
+              "metric_key": "M17",
+              "value": 0.564,
+              "unit": "ratio",
+              "numerator": 14.1005,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M17"
+            },
+            {
+              "metric_key": "M18",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M18"
+            },
+            {
+              "metric_key": "M19",
+              "value": 0.5714,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 7.0,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M19"
+            },
+            {
+              "metric_key": "M20",
+              "value": 444.0893,
+              "unit": "ms",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M20"
+            },
+            {
+              "metric_key": "M21",
+              "value": 0.4341,
+              "unit": "ratio",
+              "numerator": 10.852,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M21"
+            },
+            {
+              "metric_key": "M22",
+              "value": 43.7474,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M22"
+            },
+            {
+              "metric_key": "M23",
+              "value": 1.8657,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M23"
+            },
+            {
+              "metric_key": "M24",
+              "value": 0.5,
+              "unit": "ratio",
+              "numerator": 3.0,
+              "denominator": 6.0,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M24"
+            },
+            {
+              "metric_key": "M25",
+              "value": null,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 0.0,
+              "sample_size": 0,
+              "coverage": 1.0,
+              "reliability": 0.0,
+              "definition_ref": "track_03/M25"
+            }
+          ],
+          "2": [
+            {
+              "metric_key": "M01",
+              "value": 8.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M01"
+            },
+            {
+              "metric_key": "M02",
+              "value": 19.2,
+              "unit": "per_min",
+              "numerator": 8.0,
+              "denominator": 0.4167,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M02"
+            },
+            {
+              "metric_key": "M03",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M03"
+            },
+            {
+              "metric_key": "M04",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M04"
+            },
+            {
+              "metric_key": "M05",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M05"
+            },
+            {
+              "metric_key": "M06",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M06"
+            },
+            {
+              "metric_key": "M07",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M07"
+            },
+            {
+              "metric_key": "M08",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M08"
+            },
+            {
+              "metric_key": "M09",
+              "value": 0.625,
+              "unit": "ratio",
+              "numerator": 5.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M09"
+            },
+            {
+              "metric_key": "M10",
+              "value": 0.75,
+              "unit": "ratio",
+              "numerator": 6.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M10"
+            },
+            {
+              "metric_key": "M11",
+              "value": 0.125,
+              "unit": "ratio",
+              "numerator": 1.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M11"
+            },
+            {
+              "metric_key": "M12",
+              "value": 0.375,
+              "unit": "ratio",
+              "numerator": 3.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M12"
+            },
+            {
+              "metric_key": "M13",
+              "value": 0.5,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M13"
+            },
+            {
+              "metric_key": "M14",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 3,
+              "coverage": 1.0,
+              "reliability": 0.12,
+              "definition_ref": "track_03/M14"
+            },
+            {
+              "metric_key": "M15",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": 6.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 1.0,
+              "reliability": 0.12,
+              "definition_ref": "track_03/M15"
+            },
+            {
+              "metric_key": "M16",
+              "value": 0.25,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M16"
+            },
+            {
+              "metric_key": "M17",
+              "value": 0.65,
+              "unit": "ratio",
+              "numerator": 16.2489,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M17"
+            },
+            {
+              "metric_key": "M18",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 2,
+              "coverage": 1.0,
+              "reliability": 0.08,
+              "definition_ref": "track_03/M18"
+            },
+            {
+              "metric_key": "M19",
+              "value": 0.5,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 4.0,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M19"
+            },
+            {
+              "metric_key": "M20",
+              "value": 373.6384,
+              "unit": "ms",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M20"
+            },
+            {
+              "metric_key": "M21",
+              "value": 0.3222,
+              "unit": "ratio",
+              "numerator": 8.0556,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M21"
+            },
+            {
+              "metric_key": "M22",
+              "value": 45.4818,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M22"
+            },
+            {
+              "metric_key": "M23",
+              "value": 2.0082,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M23"
+            },
+            {
+              "metric_key": "M24",
+              "value": 0.0,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 0.75,
+              "reliability": 0.09,
+              "definition_ref": "track_03/M24"
+            },
+            {
+              "metric_key": "M25",
+              "value": null,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 0.0,
+              "sample_size": 0,
+              "coverage": 1.0,
+              "reliability": 0.0,
+              "definition_ref": "track_03/M25"
+            }
+          ]
+        }
+      },
+      {
+        "player_id": "P2",
+        "match": [
+          {
+            "metric_key": "M01",
+            "value": 11.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M01"
+          },
+          {
+            "metric_key": "M02",
+            "value": 13.2,
+            "unit": "per_min",
+            "numerator": 11.0,
+            "denominator": 0.8333,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M02"
+          },
+          {
+            "metric_key": "M03",
+            "value": 4.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M03"
+          },
+          {
+            "metric_key": "M04",
+            "value": 2.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M04"
+          },
+          {
+            "metric_key": "M05",
+            "value": 3.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M05"
+          },
+          {
+            "metric_key": "M06",
+            "value": 0.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M06"
+          },
+          {
+            "metric_key": "M07",
+            "value": 1.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M07"
+          },
+          {
+            "metric_key": "M08",
+            "value": 0.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M08"
+          },
+          {
+            "metric_key": "M09",
+            "value": 0.8,
+            "unit": "ratio",
+            "numerator": 8.0,
+            "denominator": 10.0,
+            "sample_size": 10,
+            "coverage": 0.9091,
+            "reliability": 0.3636,
+            "definition_ref": "track_03/M09"
+          },
+          {
+            "metric_key": "M10",
+            "value": 0.8182,
+            "unit": "ratio",
+            "numerator": 9.0,
+            "denominator": 11.0,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M10"
+          },
+          {
+            "metric_key": "M11",
+            "value": 0.3333,
+            "unit": "ratio",
+            "numerator": 3.0,
+            "denominator": 9.0,
+            "sample_size": 9,
+            "coverage": 0.8182,
+            "reliability": 0.2945,
+            "definition_ref": "track_03/M11"
+          },
+          {
+            "metric_key": "M12",
+            "value": 0.3333,
+            "unit": "ratio",
+            "numerator": 3.0,
+            "denominator": 9.0,
+            "sample_size": 9,
+            "coverage": 0.8182,
+            "reliability": 0.2945,
+            "definition_ref": "track_03/M12"
+          },
+          {
+            "metric_key": "M13",
+            "value": 0.3333,
+            "unit": "ratio",
+            "numerator": 3.0,
+            "denominator": 9.0,
+            "sample_size": 9,
+            "coverage": 0.8182,
+            "reliability": 0.2945,
+            "definition_ref": "track_03/M13"
+          },
+          {
+            "metric_key": "M14",
+            "value": 4.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 4,
+            "coverage": 1.0,
+            "reliability": 0.16,
+            "definition_ref": "track_03/M14"
+          },
+          {
+            "metric_key": "M15",
+            "value": 2.25,
+            "unit": "count",
+            "numerator": 9.0,
+            "denominator": 4.0,
+            "sample_size": 4,
+            "coverage": 1.0,
+            "reliability": 0.16,
+            "definition_ref": "track_03/M15"
+          },
+          {
+            "metric_key": "M16",
+            "value": 0.1818,
+            "unit": "ratio",
+            "numerator": 2.0,
+            "denominator": 11.0,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M16"
+          },
+          {
+            "metric_key": "M17",
+            "value": 0.4251,
+            "unit": "ratio",
+            "numerator": 21.254,
+            "denominator": 50.0,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M17"
+          },
+          {
+            "metric_key": "M18",
+            "value": 8.0,
+            "unit": "count",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 8,
+            "coverage": 1.0,
+            "reliability": 0.32,
+            "definition_ref": "track_03/M18"
+          },
+          {
+            "metric_key": "M19",
+            "value": 0.4444,
+            "unit": "ratio",
+            "numerator": 8.0,
+            "denominator": 18.0,
+            "sample_size": 18,
+            "coverage": 1.0,
+            "reliability": 0.72,
+            "definition_ref": "track_03/M19"
+          },
+          {
+            "metric_key": "M20",
+            "value": 324.2215,
+            "unit": "ms",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M20"
+          },
+          {
+            "metric_key": "M21",
+            "value": 0.441,
+            "unit": "ratio",
+            "numerator": 22.0517,
+            "denominator": 50.0,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M21"
+          },
+          {
+            "metric_key": "M22",
+            "value": 62.9024,
+            "unit": "torso_units",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M22"
+          },
+          {
+            "metric_key": "M23",
+            "value": 2.3826,
+            "unit": "torso_units",
+            "numerator": null,
+            "denominator": null,
+            "sample_size": 50,
+            "coverage": 1.0,
+            "reliability": 0.8,
+            "definition_ref": "track_03/M23"
+          },
+          {
+            "metric_key": "M24",
+            "value": 0.4706,
+            "unit": "ratio",
+            "numerator": 8.0,
+            "denominator": 17.0,
+            "sample_size": 17,
+            "coverage": 0.9444,
+            "reliability": 0.6422,
+            "definition_ref": "track_03/M24"
+          },
+          {
+            "metric_key": "M25",
+            "value": 0.5714,
+            "unit": "ratio",
+            "numerator": 9.6,
+            "denominator": 16.8,
+            "sample_size": 11,
+            "coverage": 1.0,
+            "reliability": 0.44,
+            "definition_ref": "track_03/M25"
+          }
+        ],
+        "by_round": {
+          "1": [
+            {
+              "metric_key": "M01",
+              "value": 7.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M01"
+            },
+            {
+              "metric_key": "M02",
+              "value": 16.8,
+              "unit": "per_min",
+              "numerator": 7.0,
+              "denominator": 0.4167,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M02"
+            },
+            {
+              "metric_key": "M03",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M03"
+            },
+            {
+              "metric_key": "M04",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M04"
+            },
+            {
+              "metric_key": "M05",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M05"
+            },
+            {
+              "metric_key": "M06",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M06"
+            },
+            {
+              "metric_key": "M07",
+              "value": 1.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M07"
+            },
+            {
+              "metric_key": "M08",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M08"
+            },
+            {
+              "metric_key": "M09",
+              "value": 0.6667,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 6.0,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M09"
+            },
+            {
+              "metric_key": "M10",
+              "value": 0.7143,
+              "unit": "ratio",
+              "numerator": 5.0,
+              "denominator": 7.0,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M10"
+            },
+            {
+              "metric_key": "M11",
+              "value": 0.3333,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 6.0,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M11"
+            },
+            {
+              "metric_key": "M12",
+              "value": 0.1667,
+              "unit": "ratio",
+              "numerator": 1.0,
+              "denominator": 6.0,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M12"
+            },
+            {
+              "metric_key": "M13",
+              "value": 0.5,
+              "unit": "ratio",
+              "numerator": 3.0,
+              "denominator": 6.0,
+              "sample_size": 6,
+              "coverage": 0.8571,
+              "reliability": 0.2057,
+              "definition_ref": "track_03/M13"
+            },
+            {
+              "metric_key": "M14",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 2,
+              "coverage": 1.0,
+              "reliability": 0.08,
+              "definition_ref": "track_03/M14"
+            },
+            {
+              "metric_key": "M15",
+              "value": 2.5,
+              "unit": "count",
+              "numerator": 5.0,
+              "denominator": 2.0,
+              "sample_size": 2,
+              "coverage": 1.0,
+              "reliability": 0.08,
+              "definition_ref": "track_03/M15"
+            },
+            {
+              "metric_key": "M16",
+              "value": 0.2857,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 7.0,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M16"
+            },
+            {
+              "metric_key": "M17",
+              "value": 0.417,
+              "unit": "ratio",
+              "numerator": 10.4245,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M17"
+            },
+            {
+              "metric_key": "M18",
+              "value": 3.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 3,
+              "coverage": 1.0,
+              "reliability": 0.12,
+              "definition_ref": "track_03/M18"
+            },
+            {
+              "metric_key": "M19",
+              "value": 0.3,
+              "unit": "ratio",
+              "numerator": 3.0,
+              "denominator": 10.0,
+              "sample_size": 10,
+              "coverage": 1.0,
+              "reliability": 0.4,
+              "definition_ref": "track_03/M19"
+            },
+            {
+              "metric_key": "M20",
+              "value": 466.0214,
+              "unit": "ms",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 7,
+              "coverage": 1.0,
+              "reliability": 0.28,
+              "definition_ref": "track_03/M20"
+            },
+            {
+              "metric_key": "M21",
+              "value": 0.6194,
+              "unit": "ratio",
+              "numerator": 15.4838,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M21"
+            },
+            {
+              "metric_key": "M22",
+              "value": 41.1223,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M22"
+            },
+            {
+              "metric_key": "M23",
+              "value": 1.8534,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M23"
+            },
+            {
+              "metric_key": "M24",
+              "value": 0.4444,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 9.0,
+              "sample_size": 9,
+              "coverage": 0.9,
+              "reliability": 0.324,
+              "definition_ref": "track_03/M24"
+            },
+            {
+              "metric_key": "M25",
+              "value": null,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 0.0,
+              "sample_size": 0,
+              "coverage": 1.0,
+              "reliability": 0.0,
+              "definition_ref": "track_03/M25"
+            }
+          ],
+          "2": [
+            {
+              "metric_key": "M01",
+              "value": 4.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M01"
+            },
+            {
+              "metric_key": "M02",
+              "value": 9.6,
+              "unit": "per_min",
+              "numerator": 4.0,
+              "denominator": 0.4167,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M02"
+            },
+            {
+              "metric_key": "M03",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M03"
+            },
+            {
+              "metric_key": "M04",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M04"
+            },
+            {
+              "metric_key": "M05",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M05"
+            },
+            {
+              "metric_key": "M06",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M06"
+            },
+            {
+              "metric_key": "M07",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M07"
+            },
+            {
+              "metric_key": "M08",
+              "value": 0.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M08"
+            },
+            {
+              "metric_key": "M09",
+              "value": 1.0,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 4.0,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M09"
+            },
+            {
+              "metric_key": "M10",
+              "value": 1.0,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 4.0,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M10"
+            },
+            {
+              "metric_key": "M11",
+              "value": 0.3333,
+              "unit": "ratio",
+              "numerator": 1.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 0.75,
+              "reliability": 0.09,
+              "definition_ref": "track_03/M11"
+            },
+            {
+              "metric_key": "M12",
+              "value": 0.6667,
+              "unit": "ratio",
+              "numerator": 2.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 0.75,
+              "reliability": 0.09,
+              "definition_ref": "track_03/M12"
+            },
+            {
+              "metric_key": "M13",
+              "value": 0.0,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 3.0,
+              "sample_size": 3,
+              "coverage": 0.75,
+              "reliability": 0.09,
+              "definition_ref": "track_03/M13"
+            },
+            {
+              "metric_key": "M14",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 2,
+              "coverage": 1.0,
+              "reliability": 0.08,
+              "definition_ref": "track_03/M14"
+            },
+            {
+              "metric_key": "M15",
+              "value": 2.0,
+              "unit": "count",
+              "numerator": 4.0,
+              "denominator": 2.0,
+              "sample_size": 2,
+              "coverage": 1.0,
+              "reliability": 0.08,
+              "definition_ref": "track_03/M15"
+            },
+            {
+              "metric_key": "M16",
+              "value": 0.0,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 4.0,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M16"
+            },
+            {
+              "metric_key": "M17",
+              "value": 0.5795,
+              "unit": "ratio",
+              "numerator": 14.4867,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M17"
+            },
+            {
+              "metric_key": "M18",
+              "value": 5.0,
+              "unit": "count",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 5,
+              "coverage": 1.0,
+              "reliability": 0.2,
+              "definition_ref": "track_03/M18"
+            },
+            {
+              "metric_key": "M19",
+              "value": 0.625,
+              "unit": "ratio",
+              "numerator": 5.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M19"
+            },
+            {
+              "metric_key": "M20",
+              "value": 375.0763,
+              "unit": "ms",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 4,
+              "coverage": 1.0,
+              "reliability": 0.16,
+              "definition_ref": "track_03/M20"
+            },
+            {
+              "metric_key": "M21",
+              "value": 0.3595,
+              "unit": "ratio",
+              "numerator": 8.9887,
+              "denominator": 25.0,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M21"
+            },
+            {
+              "metric_key": "M22",
+              "value": 43.3041,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M22"
+            },
+            {
+              "metric_key": "M23",
+              "value": 2.3595,
+              "unit": "torso_units",
+              "numerator": null,
+              "denominator": null,
+              "sample_size": 25,
+              "coverage": 1.0,
+              "reliability": 0.8,
+              "definition_ref": "track_03/M23"
+            },
+            {
+              "metric_key": "M24",
+              "value": 0.5,
+              "unit": "ratio",
+              "numerator": 4.0,
+              "denominator": 8.0,
+              "sample_size": 8,
+              "coverage": 1.0,
+              "reliability": 0.32,
+              "definition_ref": "track_03/M24"
+            },
+            {
+              "metric_key": "M25",
+              "value": null,
+              "unit": "ratio",
+              "numerator": 0.0,
+              "denominator": 0.0,
+              "sample_size": 0,
+              "coverage": 1.0,
+              "reliability": 0.0,
+              "definition_ref": "track_03/M25"
+            }
+          ]
+        }
+      }
+    ],
+    "comparisons": [
+      {
+        "metric_key": "M01",
+        "round_number": 0,
+        "p1": 18.0,
+        "p2": 11.0,
+        "diff": 7.0
+      },
+      {
+        "metric_key": "M02",
+        "round_number": 0,
+        "p1": 21.6,
+        "p2": 13.2,
+        "diff": 8.4
+      },
+      {
+        "metric_key": "M03",
+        "round_number": 0,
+        "p1": 6.0,
+        "p2": 4.0,
+        "diff": 2.0
+      },
+      {
+        "metric_key": "M04",
+        "round_number": 0,
+        "p1": 2.0,
+        "p2": 2.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M05",
+        "round_number": 0,
+        "p1": 3.0,
+        "p2": 3.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M06",
+        "round_number": 0,
+        "p1": 3.0,
+        "p2": 0.0,
+        "diff": 3.0
+      },
+      {
+        "metric_key": "M07",
+        "round_number": 0,
+        "p1": 2.0,
+        "p2": 1.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M08",
+        "round_number": 0,
+        "p1": 0.0,
+        "p2": 0.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M09",
+        "round_number": 0,
+        "p1": 0.6875,
+        "p2": 0.8,
+        "diff": -0.1125
+      },
+      {
+        "metric_key": "M10",
+        "round_number": 0,
+        "p1": 0.7222,
+        "p2": 0.8182,
+        "diff": -0.096
+      },
+      {
+        "metric_key": "M11",
+        "round_number": 0,
+        "p1": 0.2941,
+        "p2": 0.3333,
+        "diff": -0.0392
+      },
+      {
+        "metric_key": "M12",
+        "round_number": 0,
+        "p1": 0.2353,
+        "p2": 0.3333,
+        "diff": -0.098
+      },
+      {
+        "metric_key": "M13",
+        "round_number": 0,
+        "p1": 0.4706,
+        "p2": 0.3333,
+        "diff": 0.1373
+      },
+      {
+        "metric_key": "M14",
+        "round_number": 0,
+        "p1": 6.0,
+        "p2": 4.0,
+        "diff": 2.0
+      },
+      {
+        "metric_key": "M15",
+        "round_number": 0,
+        "p1": 2.3333,
+        "p2": 2.25,
+        "diff": 0.0833
+      },
+      {
+        "metric_key": "M16",
+        "round_number": 0,
+        "p1": 0.2222,
+        "p2": 0.1818,
+        "diff": 0.0404
+      },
+      {
+        "metric_key": "M17",
+        "round_number": 0,
+        "p1": 0.4634,
+        "p2": 0.4251,
+        "diff": 0.0383
+      },
+      {
+        "metric_key": "M18",
+        "round_number": 0,
+        "p1": 4.0,
+        "p2": 8.0,
+        "diff": -4.0
+      },
+      {
+        "metric_key": "M19",
+        "round_number": 0,
+        "p1": 0.5455,
+        "p2": 0.4444,
+        "diff": 0.1011
+      },
+      {
+        "metric_key": "M20",
+        "round_number": 0,
+        "p1": 411.726,
+        "p2": 324.2215,
+        "diff": 87.5045
+      },
+      {
+        "metric_key": "M21",
+        "round_number": 0,
+        "p1": 0.6207,
+        "p2": 0.441,
+        "diff": 0.1797
+      },
+      {
+        "metric_key": "M22",
+        "round_number": 0,
+        "p1": 70.2584,
+        "p2": 62.9024,
+        "diff": 7.356
+      },
+      {
+        "metric_key": "M23",
+        "round_number": 0,
+        "p1": 2.5462,
+        "p2": 2.3826,
+        "diff": 0.1636
+      },
+      {
+        "metric_key": "M24",
+        "round_number": 0,
+        "p1": 0.3333,
+        "p2": 0.4706,
+        "diff": -0.1373
+      },
+      {
+        "metric_key": "M25",
+        "round_number": 0,
+        "p1": 0.8,
+        "p2": 0.5714,
+        "diff": 0.2286
+      },
+      {
+        "metric_key": "M01",
+        "round_number": 1,
+        "p1": 10.0,
+        "p2": 7.0,
+        "diff": 3.0
+      },
+      {
+        "metric_key": "M02",
+        "round_number": 1,
+        "p1": 24.0,
+        "p2": 16.8,
+        "diff": 7.2
+      },
+      {
+        "metric_key": "M03",
+        "round_number": 1,
+        "p1": 3.0,
+        "p2": 2.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M04",
+        "round_number": 1,
+        "p1": 0.0,
+        "p2": 2.0,
+        "diff": -2.0
+      },
+      {
+        "metric_key": "M05",
+        "round_number": 1,
+        "p1": 2.0,
+        "p2": 1.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M06",
+        "round_number": 1,
+        "p1": 2.0,
+        "p2": 0.0,
+        "diff": 2.0
+      },
+      {
+        "metric_key": "M07",
+        "round_number": 1,
+        "p1": 1.0,
+        "p2": 1.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M08",
+        "round_number": 1,
+        "p1": 0.0,
+        "p2": 0.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M09",
+        "round_number": 1,
+        "p1": 0.75,
+        "p2": 0.6667,
+        "diff": 0.0833
+      },
+      {
+        "metric_key": "M10",
+        "round_number": 1,
+        "p1": 0.7,
+        "p2": 0.7143,
+        "diff": -0.0143
+      },
+      {
+        "metric_key": "M11",
+        "round_number": 1,
+        "p1": 0.4444,
+        "p2": 0.3333,
+        "diff": 0.1111
+      },
+      {
+        "metric_key": "M12",
+        "round_number": 1,
+        "p1": 0.1111,
+        "p2": 0.1667,
+        "diff": -0.0556
+      },
+      {
+        "metric_key": "M13",
+        "round_number": 1,
+        "p1": 0.4444,
+        "p2": 0.5,
+        "diff": -0.0556
+      },
+      {
+        "metric_key": "M14",
+        "round_number": 1,
+        "p1": 3.0,
+        "p2": 2.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M15",
+        "round_number": 1,
+        "p1": 2.6667,
+        "p2": 2.5,
+        "diff": 0.1667
+      },
+      {
+        "metric_key": "M16",
+        "round_number": 1,
+        "p1": 0.2,
+        "p2": 0.2857,
+        "diff": -0.0857
+      },
+      {
+        "metric_key": "M17",
+        "round_number": 1,
+        "p1": 0.564,
+        "p2": 0.417,
+        "diff": 0.147
+      },
+      {
+        "metric_key": "M18",
+        "round_number": 1,
+        "p1": 3.0,
+        "p2": 3.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M19",
+        "round_number": 1,
+        "p1": 0.5714,
+        "p2": 0.3,
+        "diff": 0.2714
+      },
+      {
+        "metric_key": "M20",
+        "round_number": 1,
+        "p1": 444.0893,
+        "p2": 466.0214,
+        "diff": -21.9321
+      },
+      {
+        "metric_key": "M21",
+        "round_number": 1,
+        "p1": 0.4341,
+        "p2": 0.6194,
+        "diff": -0.1853
+      },
+      {
+        "metric_key": "M22",
+        "round_number": 1,
+        "p1": 43.7474,
+        "p2": 41.1223,
+        "diff": 2.6251
+      },
+      {
+        "metric_key": "M23",
+        "round_number": 1,
+        "p1": 1.8657,
+        "p2": 1.8534,
+        "diff": 0.0123
+      },
+      {
+        "metric_key": "M24",
+        "round_number": 1,
+        "p1": 0.5,
+        "p2": 0.4444,
+        "diff": 0.0556
+      },
+      {
+        "metric_key": "M25",
+        "round_number": 1,
+        "p1": null,
+        "p2": null,
+        "diff": null
+      },
+      {
+        "metric_key": "M01",
+        "round_number": 2,
+        "p1": 8.0,
+        "p2": 4.0,
+        "diff": 4.0
+      },
+      {
+        "metric_key": "M02",
+        "round_number": 2,
+        "p1": 19.2,
+        "p2": 9.6,
+        "diff": 9.6
+      },
+      {
+        "metric_key": "M03",
+        "round_number": 2,
+        "p1": 3.0,
+        "p2": 2.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M04",
+        "round_number": 2,
+        "p1": 2.0,
+        "p2": 0.0,
+        "diff": 2.0
+      },
+      {
+        "metric_key": "M05",
+        "round_number": 2,
+        "p1": 1.0,
+        "p2": 2.0,
+        "diff": -1.0
+      },
+      {
+        "metric_key": "M06",
+        "round_number": 2,
+        "p1": 1.0,
+        "p2": 0.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M07",
+        "round_number": 2,
+        "p1": 1.0,
+        "p2": 0.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M08",
+        "round_number": 2,
+        "p1": 0.0,
+        "p2": 0.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M09",
+        "round_number": 2,
+        "p1": 0.625,
+        "p2": 1.0,
+        "diff": -0.375
+      },
+      {
+        "metric_key": "M10",
+        "round_number": 2,
+        "p1": 0.75,
+        "p2": 1.0,
+        "diff": -0.25
+      },
+      {
+        "metric_key": "M11",
+        "round_number": 2,
+        "p1": 0.125,
+        "p2": 0.3333,
+        "diff": -0.2083
+      },
+      {
+        "metric_key": "M12",
+        "round_number": 2,
+        "p1": 0.375,
+        "p2": 0.6667,
+        "diff": -0.2917
+      },
+      {
+        "metric_key": "M13",
+        "round_number": 2,
+        "p1": 0.5,
+        "p2": 0.0,
+        "diff": 0.5
+      },
+      {
+        "metric_key": "M14",
+        "round_number": 2,
+        "p1": 3.0,
+        "p2": 2.0,
+        "diff": 1.0
+      },
+      {
+        "metric_key": "M15",
+        "round_number": 2,
+        "p1": 2.0,
+        "p2": 2.0,
+        "diff": 0.0
+      },
+      {
+        "metric_key": "M16",
+        "round_number": 2,
+        "p1": 0.25,
+        "p2": 0.0,
+        "diff": 0.25
+      },
+      {
+        "metric_key": "M17",
+        "round_number": 2,
+        "p1": 0.65,
+        "p2": 0.5795,
+        "diff": 0.0705
+      },
+      {
+        "metric_key": "M18",
+        "round_number": 2,
+        "p1": 1.0,
+        "p2": 5.0,
+        "diff": -4.0
+      },
+      {
+        "metric_key": "M19",
+        "round_number": 2,
+        "p1": 0.5,
+        "p2": 0.625,
+        "diff": -0.125
+      },
+      {
+        "metric_key": "M20",
+        "round_number": 2,
+        "p1": 373.6384,
+        "p2": 375.0763,
+        "diff": -1.4379
+      },
+      {
+        "metric_key": "M21",
+        "round_number": 2,
+        "p1": 0.3222,
+        "p2": 0.3595,
+        "diff": -0.0373
+      },
+      {
+        "metric_key": "M22",
+        "round_number": 2,
+        "p1": 45.4818,
+        "p2": 43.3041,
+        "diff": 2.1777
+      },
+      {
+        "metric_key": "M23",
+        "round_number": 2,
+        "p1": 2.0082,
+        "p2": 2.3595,
+        "diff": -0.3513
+      },
+      {
+        "metric_key": "M24",
+        "round_number": 2,
+        "p1": 0.0,
+        "p2": 0.5,
+        "diff": -0.5
+      },
+      {
+        "metric_key": "M25",
+        "round_number": 2,
+        "p1": null,
+        "p2": null,
+        "diff": null
+      }
+    ]
+  },
+  "ai_round_assessments": [
+    {
+      "round_number": 1,
+      "ruleset_id": "iba_tcr_2026_04_15",
+      "ruleset_version": "1.0.0",
+      "candidate_winner": "too_close",
+      "suggested_score": null,
+      "decisive_criterion": "too_close",
+      "confidence": 0.3,
+      "evidence": {
+        "domination_index": 0.116,
+        "quality_blows_P1": 2.32,
+        "quality_blows_P1_ci95": [
+          0.42,
+          4.22
+        ],
+        "quality_blows_P2": 1.16,
+        "quality_blows_P2_ci95": [
+          0.0,
+          2.5
+        ]
+      },
+      "evidence_event_ids": [
+        "44e95199-f9a4-57fe-a84e-f1772421aed6",
+        "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+        "c03c9748-d72f-5c8f-939b-feb27d749fa3",
+        "3491d7e2-8dc4-5121-823c-912ef8847332",
+        "a12815fd-7cc9-5b1d-9c6c-696862cc2ecf",
+        "f7f01994-8719-5621-935a-e9d3f2c2e223"
+      ],
+      "review_required": true,
+      "disclaimer_code": "AI_ASSIST_NOT_OFFICIAL",
+      "engine_version": "stub-0.1.0"
+    },
+    {
+      "round_number": 2,
+      "ruleset_id": "iba_tcr_2026_04_15",
+      "ruleset_version": "1.0.0",
+      "candidate_winner": "too_close",
+      "suggested_score": null,
+      "decisive_criterion": "too_close",
+      "confidence": 0.3,
+      "evidence": {
+        "domination_index": -0.0833,
+        "quality_blows_P1": 0.39,
+        "quality_blows_P1_ci95": [
+          0.0,
+          1.35
+        ],
+        "quality_blows_P2": 0.62,
+        "quality_blows_P2_ci95": [
+          0.0,
+          1.57
+        ]
+      },
+      "evidence_event_ids": [
+        "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+        "3a97c792-bf4c-5233-a8b7-4f46881a6a9d"
+      ],
+      "review_required": true,
+      "disclaimer_code": "AI_ASSIST_NOT_OFFICIAL",
+      "engine_version": "stub-0.1.0"
+    }
+  ],
+  "coach_reports": [
+    {
+      "player_id": "P1",
+      "language": "ar",
+      "generated_at": "2026-12-29T20:15:28.971809Z",
+      "items": [],
+      "skipped_rules": [
+        "W04",
+        "W06",
+        "W08",
+        "S03"
+      ],
+      "disclaimers": [
+        "بيانات تجريبية وليست تحليلاً حقيقياً.",
+        "هذا التقرير مساعد للمدرب فقط.",
+        "AI_ASSIST_NOT_OFFICIAL"
+      ]
+    },
+    {
+      "player_id": "P1",
+      "language": "en",
+      "generated_at": "2026-12-29T20:15:28.971838Z",
+      "items": [],
+      "skipped_rules": [
+        "W04",
+        "W06",
+        "W08",
+        "S03"
+      ],
+      "disclaimers": [
+        "Placeholder data, not a real analysis.",
+        "This report only assists a coach.",
+        "AI_ASSIST_NOT_OFFICIAL"
+      ]
+    },
+    {
+      "player_id": "P2",
+      "language": "ar",
+      "generated_at": "2026-12-29T20:15:28.971872Z",
+      "items": [
+        {
+          "item_id": "W05",
+          "kind": "weakness",
+          "rule_id": "W05",
+          "title": "هبوط الإنتاج في آخر جولة",
+          "text": "معدل آخر جولة إلى أول جولة 0.5714.",
+          "metric_refs": [
+            "M25"
+          ],
+          "evidence": [
+            {
+              "event_id": "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+              "time_ms": 21665,
+              "round_number": 1
+            },
+            {
+              "event_id": "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+              "time_ms": 31507,
+              "round_number": 2
+            },
+            {
+              "event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+              "time_ms": 4700,
+              "round_number": 1
+            }
+          ],
+          "exercise_ids": [
+            "EX-CONDITIONING"
+          ],
+          "reliability": 0.44
+        },
+        {
+          "item_id": "W05-R",
+          "kind": "recommendation",
+          "rule_id": "W05",
+          "title": "تدريب مقترح",
+          "text": "تدرّب على التمرين EX-CONDITIONING لمعالجة: هبوط الإنتاج في آخر جولة.",
+          "metric_refs": [
+            "M25"
+          ],
+          "evidence": [
+            {
+              "event_id": "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+              "time_ms": 21665,
+              "round_number": 1
+            },
+            {
+              "event_id": "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+              "time_ms": 31507,
+              "round_number": 2
+            },
+            {
+              "event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+              "time_ms": 4700,
+              "round_number": 1
+            }
+          ],
+          "exercise_ids": [
+            "EX-CONDITIONING"
+          ],
+          "reliability": 0.44
+        }
+      ],
+      "skipped_rules": [
+        "W04",
+        "W06",
+        "W08",
+        "S01",
+        "S03"
+      ],
+      "disclaimers": [
+        "بيانات تجريبية وليست تحليلاً حقيقياً.",
+        "هذا التقرير مساعد للمدرب فقط.",
+        "AI_ASSIST_NOT_OFFICIAL"
+      ]
+    },
+    {
+      "player_id": "P2",
+      "language": "en",
+      "generated_at": "2026-12-29T20:15:28.971887Z",
+      "items": [
+        {
+          "item_id": "W05",
+          "kind": "weakness",
+          "rule_id": "W05",
+          "title": "Output drops late",
+          "text": "Last round rate against the first: 0.5714.",
+          "metric_refs": [
+            "M25"
+          ],
+          "evidence": [
+            {
+              "event_id": "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+              "time_ms": 21665,
+              "round_number": 1
+            },
+            {
+              "event_id": "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+              "time_ms": 31507,
+              "round_number": 2
+            },
+            {
+              "event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+              "time_ms": 4700,
+              "round_number": 1
+            }
+          ],
+          "exercise_ids": [
+            "EX-CONDITIONING"
+          ],
+          "reliability": 0.44
+        },
+        {
+          "item_id": "W05-R",
+          "kind": "recommendation",
+          "rule_id": "W05",
+          "title": "Suggested training",
+          "text": "Practice exercise EX-CONDITIONING to work on: Output drops late.",
+          "metric_refs": [
+            "M25"
+          ],
+          "evidence": [
+            {
+              "event_id": "ab839e71-b5a4-59d9-9ac0-58b888821a63",
+              "time_ms": 21665,
+              "round_number": 1
+            },
+            {
+              "event_id": "ca90d73c-2e23-50c9-800a-b8e14a3d3b6a",
+              "time_ms": 31507,
+              "round_number": 2
+            },
+            {
+              "event_id": "0ea0ecc1-aaba-541c-ab97-375be51fec6c",
+              "time_ms": 4700,
+              "round_number": 1
+            }
+          ],
+          "exercise_ids": [
+            "EX-CONDITIONING"
+          ],
+          "reliability": 0.44
+        }
+      ],
+      "skipped_rules": [
+        "W04",
+        "W06",
+        "W08",
+        "S01",
+        "S03"
+      ],
+      "disclaimers": [
+        "Placeholder data, not a real analysis.",
+        "This report only assists a coach.",
+        "AI_ASSIST_NOT_OFFICIAL"
+      ]
+    }
+  ]
+}

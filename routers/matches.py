@@ -13,12 +13,14 @@ from schemas import (
     MatchOut,
     MatchPage,
     PlayerId,
+    RingCorners,
     RoundsIn,
     RoundsOut,
     SeedsIn,
     SeedsOut,
 )
 from services import matches as service
+from services import ringmap
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -98,6 +100,27 @@ def link_athlete(
     """Says who this boxer is in your athletes list. Works before and after the
     analysis."""
     return service.link_athlete(db, match_id, user.id, player_id, data.athlete_id)
+
+
+@router.put("/{match_id}/ring-corners", response_model=RingCorners)
+def save_ring_corners(
+    match_id: UUID,
+    data: RingCorners,
+    db: Session = Depends(get_db),
+    user: UserRow = Depends(get_current_user),
+):
+    """The four floor corners of the ring on a video frame, from 0 to 1. The AI needs
+    them for the ring map. A corner outside the picture may be below 0 or above 1."""
+    return ringmap.save_corners(db, match_id, user.id, data)
+
+
+@router.get("/{match_id}/ring-corners", response_model=RingCorners)
+def get_ring_corners(
+    match_id: UUID,
+    db: Session = Depends(get_db),
+    user: UserRow = Depends(get_current_user),
+):
+    return ringmap.read_corners(db, match_id, user.id)
 
 
 @router.get("/{match_id}/identity-seeds", response_model=SeedsOut)
