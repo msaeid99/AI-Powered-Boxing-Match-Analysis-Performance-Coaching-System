@@ -111,6 +111,7 @@ def test_numbers(client, owner, url, load):
         "coverage": 0.8,  # 4 of 5
         "nearer_centre": {"P1": 0.25, "P2": 0.75},
         "near_ropes": {"P1": 0.5, "P2": 0.25},
+        "pressure": {"P1": 0, "P2": 0},
     }
     assert result["positions"] == POSITIONS
     assert result["by_round"] == {} and not result["is_placeholder"]
@@ -131,6 +132,7 @@ def test_only_the_rounds_count(client, owner, url, load):
     empty = {"P1": None, "P2": None}
     assert result["by_round"]["3"] == {
         "coverage": 0, "nearer_centre": empty, "near_ropes": empty,
+        "pressure": empty,
     }  # fmt: skip
     assert result["match"]["near_ropes"] == {"P1": 0.6667, "P2": 0.3333}
 
@@ -150,6 +152,8 @@ def test_the_real_example(client, owner, url, load):
     assert len(result["positions"]) == 231
     assert result["match"]["nearer_centre"]["P2"] > 0.95
     assert result["match"]["near_ropes"]["P1"] == pytest.approx(0.62, abs=0.02)
+    assert result["match"]["pressure"]["P1"] == pytest.approx(0.15, abs=0.02)
+    assert result["match"]["pressure"]["P2"] == pytest.approx(0.37, abs=0.02)
 
 
 def test_edited_corners_are_noticed(client, owner, url, load):
@@ -196,6 +200,135 @@ def test_import_problems(load, tmp_path, client, owner, url):
     client.delete(url, headers=owner)
     with pytest.raises(SystemExit, match="no match"):
         load(POSITIONS)
+
+
+# ---------- pressure and key moments ----------
+
+
+def walk(start_ms, ms, p1, p2, v1=0.0, v2=0.0):
+    """Both on one line, P1 left of P2. The speeds are in ring sides per second."""
+    steps = range(0, ms, 100)
+    return [
+        at(start_ms + t, [p1 + v1 * t / 1000, 0.5], [p2 + v2 * t / 1000, 0.5])
+        for t in steps
+    ]
+
+
+@pytest.mark.parametrize(
+    "v1, v2, expected",
+    [
+        (0.1, 0.1, {"P1": 1, "P2": 0}),  # red walks forward, blue backs up
+        (-0.1, -0.1, {"P1": 0, "P2": 1}),
+        (0.1, -0.1, {"P1": 0, "P2": 0}),  # both walk forward
+        (0.1, 0, {"P1": 0, "P2": 0}),  # blue stays where he is
+        (-0.1, 0.1, {"P1": 0, "P2": 0}),  # both back up
+        (0.02, 0.02, {"P1": 0, "P2": 0}),  # too slow, only shaking
+    ],
+)
+def test_pressure(client, owner, url, load, v1, v2, expected):
+    load(walk(0, 2000, 0.4, 0.6, v1, v2))
+    assert read(client, owner, url)["match"]["pressure"] == expected
+
+
+def test_pressure_does_not_depend_on_the_direction(client, owner, url, load):
+    """The same walk from the near to the far corner."""
+    load(
+        [
+            at(t, [0.8 - t / 2e4, 0.8 - t / 2e4], [0.6 - t / 2e4, 0.6 - t / 2e4])
+            for t in range(0, 2000, 100)
+        ]
+    )
+    result = read(client, owner, url)["match"]["pressure"]
+    assert result == {"P1": 1, "P2": 0}
+
+
+def test_the_break_between_rounds_is_no_pressure(client, owner, url, load):
+    # Between the rounds both walked to another place.
+    load(walk(0, 1000, 0.3, 0.5) + walk(61_000, 1000, 0.6, 0.8))
+    rounds = [
+        {"round_number": 1, "start_ms": 0, "end_ms": 1000},
+        {"round_number": 2, "start_ms": 61_000, "end_ms": 62_000},
+    ]
+    client.put(f"{url}/rounds", json={"rounds": rounds}, headers=owner)
+    assert read(client, owner, url)["match"]["pressure"] == {"P1": 0, "P2": 0}
+
+
+def moments(client, headers, url, **params):
+    r = client.get(f"{url}/results/moments", headers=headers, params=params)
+    assert r.status_code == 200, r.text
+    return r.json()["items"]
+
+
+def test_moments(client, owner, url, load):
+    r = client.get(f"{url}/results/moments", headers=owner)
+    assert code(r) == (404, "ring_map_not_ready")
+    load(
+        walk(5000, 3000, 0.5, 0.95)  # blue is stuck near the ropes for 3 seconds
+        + walk(8000, 4000, 0.4, 0.6)  # nothing special
+        + walk(12_000, 2000, 0.6, 0.75, -0.1, -0.1)  # blue pushes
+        + walk(14_000, 1000, 0.05, 0.5)  # red near the ropes, but too short
+        + walk(15_000, 1000, 0.4, 0.6)
+    )
+    ropes, pressure = moments(client, owner, url)
+    assert ropes == {
+        "kind": "near_ropes", "player_id": "P2", "round_number": None,
+        "start_ms": 5000, "end_ms": 7900,
+        "clip_start_ms": 4000, "clip_end_ms": 8900,
+    }  # fmt: skip
+    assert (pressure["kind"], pressure["player_id"]) == ("pressure", "P2")
+    assert pressure["start_ms"] == 12_000
+    [clearest] = moments(client, owner, url, limit=1)
+    assert clearest in (ropes, pressure)
+
+
+def test_one_moment_is_not_shown_twice(client, owner, url, load):
+    """Red pushes blue along the ropes: that is one moment, not two."""
+    load(walk(0, 3000, 0.4, 0.83, 0.05, 0.05) + walk(3000, 1000, 0.4, 0.6))
+    assert len(moments(client, owner, url)) == 1
+
+
+def test_a_long_moment_has_a_short_clip(client, owner, url, load):
+    load(walk(0, 40_000, 0.5, 0.95))
+    [moment] = moments(client, owner, url)
+    assert moment["end_ms"] == 39_900
+    assert (moment["clip_start_ms"], moment["clip_end_ms"]) == (0, 15_000)
+
+
+def test_moments_stay_in_their_round(client, owner, url, load):
+    load(walk(0, 10_000, 0.5, 0.95))
+    rounds = [
+        {"round_number": 1, "start_ms": 0, "end_ms": 4000},
+        {"round_number": 2, "start_ms": 5000, "end_ms": 10_000},
+    ]
+    client.put(f"{url}/rounds", json={"rounds": rounds}, headers=owner)
+    found = moments(client, owner, url)
+    assert [(m["round_number"], m["start_ms"]) for m in found] == [(1, 0), (2, 5000)]
+    stranger = register_and_login(client, "stranger@example.com")
+    r = client.get(f"{url}/results/moments", headers=stranger)
+    assert code(r) == (404, "match_not_found")
+
+
+def test_hidden_for_a_moment(client, owner, url, load):
+    """A short time without a position does not end a moment, a long one does."""
+    positions = walk(0, 7000, 0.5, 0.95)
+    for hidden_ms, count in ((400, 1), (1500, 2)):
+        shown = [
+            {**p, "P2": None, "P2_seen": False}
+            if 2500 <= p["time_ms"] < 2500 + hidden_ms
+            else p
+            for p in positions
+        ]
+        load(shown)
+        assert len(moments(client, owner, url)) == count
+
+
+def test_moments_of_the_real_match(client, owner, url, load):
+    load(file=EXAMPLE)
+    found = moments(client, owner, url, limit=50)
+    assert 5 <= len(found) <= 20
+    for m in found:
+        assert m["start_ms"] < m["end_ms"] and m["clip_start_ms"] < m["clip_end_ms"]
+        assert m["clip_end_ms"] - m["clip_start_ms"] <= 15_000
 
 
 def test_the_worker_can_make_the_map(client, owner, url, video, queue, monkeypatch):

@@ -101,7 +101,7 @@ def open_link(db: Session, token: str, address: str) -> dict:
         "coach_reports": [
             r for r in result.coach_reports if r["player_id"] == link.coach_report_for
         ],
-        "ring_map": ringmap.read(db, match, every_ms=200),
+        "ring_map": ringmap.for_visitor(db, match),
         "video": video,
         "link_expires_at": link.expires_at,
     }

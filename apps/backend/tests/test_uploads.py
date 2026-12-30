@@ -7,12 +7,13 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import imageio_ffmpeg
 import pytest
-from conftest import MATCH, register_and_login
+from conftest import MATCH, PASSWORD, register_and_login
 from moto.server import ThreadedMotoServer
 
 import config
 import storage
 from models import UploadRow
+from services import clips
 
 API = "/api/v1"
 PART = 5 * 1024**2  # the smallest part S3 allows
@@ -263,3 +264,75 @@ def test_thumbnail(client, owner, tmp_path):
     assert again.content == r.content
     late = client.get(url, params={"timestamp_ms": 60_000}, headers=owner)
     assert code(late) == (404, "frame_not_found")
+
+
+# ---------- clips ----------
+
+
+@pytest.fixture()
+def filmed(client, owner, tmp_path):
+    """The address of a match with a real video of 6 seconds, with sound."""
+    path = tmp_path / "v.mp4"
+    subprocess.run(
+        [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error",
+         "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=50:duration=6",
+         "-f", "lavfi", "-i", "sine=duration=6", "-pix_fmt", "yuv420p", str(path)],
+        check=True,
+    )  # fmt: skip
+    data = path.read_bytes()
+    match_id = new_match(client, owner)
+    upload_id = start(client, owner, match_id, size=len(data)).json()["upload_id"]
+    parts = send(client, owner, upload_id, data, [1])
+    assert complete(client, owner, upload_id, parts).status_code == 200
+    return f"{API}/matches/{match_id}"
+
+
+def clip(client, headers, match, start_ms, end_ms):
+    body = {"start_ms": start_ms, "end_ms": end_ms}
+    return client.post(f"{match}/clips", json=body, headers=headers)
+
+
+def test_clip(client, owner, filmed, tmp_path, monkeypatch):
+    r = clip(client, owner, filmed, 1500, 4000)
+    assert r.status_code == 200, r.text
+    saved = httpx.get(r.json()["url"])
+    assert saved.headers["content-type"] == "video/mp4"
+    path = tmp_path / "clip.mp4"
+    path.write_bytes(saved.content)
+    info = subprocess.run(
+        [imageio_ffmpeg.get_ffmpeg_exe(), "-i", str(path)], capture_output=True
+    ).stderr.decode()
+    assert "Duration: 00:00:02.5" in info and "1280x720" in info
+    assert "h264" in info and "aac" in info and "30 fps" in info
+
+    # The second time it is not made again.
+    monkeypatch.setattr(clips, "_cut", lambda *_: pytest.fail("made twice"))
+    again = clip(client, owner, filmed, 1500, 4000)
+    assert httpx.get(again.json()["url"]).content == saved.content
+
+
+def test_clip_problems(client, owner, filmed, monkeypatch):
+    assert code(clip(client, owner, filmed, 60_000, 62_000)) == (404, "clip_not_found")
+    for start_ms, end_ms in ((0, 999), (0, 20_001), (5000, 1000), (-1, 2000)):
+        assert clip(client, owner, filmed, start_ms, end_ms).status_code == 422
+    empty = f"{API}/matches/{new_match(client, owner)}"
+    assert code(clip(client, owner, empty, 0, 2000)) == (404, "video_not_found")
+    other = register_and_login(client, "second@example.com")
+    assert code(clip(client, other, filmed, 0, 2000)) == (404, "match_not_found")
+
+    monkeypatch.setattr(clips, "MAX_CLIPS", 1)
+    assert clip(client, owner, filmed, 0, 1000).status_code == 200
+    assert code(clip(client, owner, filmed, 0, 1100)) == (409, "too_many_clips")
+    assert clip(client, owner, filmed, 0, 1000).status_code == 200  # already there
+    monkeypatch.setattr(config, "CLIPS_PER_MINUTE", 0)
+    assert code(clip(client, owner, filmed, 0, 1000)) == (429, "rate_limited")
+
+
+def test_deleting_the_account_deletes_videos_and_clips(client, owner, filmed, s3):
+    clip(client, owner, filmed, 0, 1000)
+    prefix = filmed.removeprefix(f"{API}/") + "/"
+    assert storage.count(prefix) == 2
+    body = {"password": PASSWORD}
+    r = client.post(f"{API}/users/me/delete", json=body, headers=owner)
+    assert r.status_code == 204
+    assert storage.count(prefix) == 0

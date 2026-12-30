@@ -500,6 +500,9 @@ class RingNumbers(BaseModel):
     coverage: float = Field(description="Share of the time both positions are known")
     nearer_centre: RingShares
     near_ropes: RingShares
+    pressure: RingShares = Field(
+        description="Share of the time he walks forward and the other one backs up"
+    )
 
 
 class RingMapOut(BaseModel):
@@ -514,6 +517,46 @@ class RingMapOut(BaseModel):
     match: RingNumbers
     by_round: dict[str, RingNumbers]
     positions: list[contracts.RingPosition]
+
+
+# ---------- Key moments and clips ----------
+
+
+class MomentOut(BaseModel):
+    kind: Literal["near_ropes", "pressure"] = Field(
+        description="near_ropes: this boxer is stuck there. pressure: he pushes the "
+        "other one back"
+    )
+    player_id: PlayerId
+    round_number: int | None
+    start_ms: int
+    end_ms: int
+    clip_start_ms: int = Field(description="A little earlier, for POST /clips")
+    clip_end_ms: int
+
+
+class MomentsOut(BaseModel):
+    is_placeholder: bool
+    corners_changed: bool
+    items: list[MomentOut]
+
+
+class ClipIn(Input):
+    start_ms: Millis
+    end_ms: Millis
+
+    @model_validator(mode="after")
+    def short_enough(self):
+        if not 1000 <= self.end_ms - self.start_ms <= 20_000:
+            raise ValueError("a clip is 1 to 20 seconds long")
+        return self
+
+
+class ClipOut(BaseModel):
+    start_ms: int
+    end_ms: int
+    url: str = Field(description="Works for 60 minutes. Opening it saves the file")
+    expires_at: datetime
 
 
 # ---------- Corrections by the coach ----------

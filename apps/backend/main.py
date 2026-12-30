@@ -8,6 +8,7 @@ from errors import Problem, install_error_handlers
 from routers import (
     athletes,
     auth,
+    clips,
     corrections,
     health,
     jobs,
@@ -40,6 +41,7 @@ for router in (
     results.router,
     scoring.router,
     corrections.router,
+    clips.router,
     sharing.router,
 ):
     app.include_router(router, prefix="/api/v1", responses={422: {"model": Problem}})

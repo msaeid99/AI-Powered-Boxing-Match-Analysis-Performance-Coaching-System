@@ -156,6 +156,12 @@ def run(server: str, video: Path) -> None:
     if not picture.content.startswith(b"\xff\xd8"):
         raise Failed("The thumbnail is not a picture")
     ok("Take a picture from the video")
+    span = {"start_ms": 1000, "end_ms": 4000}
+    clip = expect(api.post(f"{match}/clips", json=span, timeout=180), 200).json()
+    saved = expect(httpx.get(clip["url"], timeout=60), 200)
+    if saved.content[4:8] != b"ftyp":
+        raise Failed("The clip is not a video")
+    ok("Cut a short clip")
 
     rounds = [
         {"round_number": 1, "start_ms": 0, "end_ms": 50_000},

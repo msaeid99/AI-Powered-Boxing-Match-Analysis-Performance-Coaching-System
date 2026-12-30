@@ -138,6 +138,12 @@ def delete(key: str) -> None:
     client.delete_object(Bucket=config.S3_BUCKET, Key=key)
 
 
+def count(prefix: str) -> int:
+    """How many files have a name that starts with this (at most 1000)."""
+    answer = client.list_objects_v2(Bucket=config.S3_BUCKET, Prefix=prefix)
+    return answer["KeyCount"]
+
+
 def delete_folder(prefix: str) -> None:
     """Deletes every file whose name starts with this."""
     pages = client.get_paginator("list_objects_v2").paginate(
@@ -156,10 +162,13 @@ def internal_link(key: str, seconds: int = 120) -> str:
     )
 
 
-def public_link(key: str, seconds: int) -> str:
-    """A link the user's browser or phone can open."""
+def public_link(key: str, seconds: int, save_as: str | None = None) -> str:
+    """A link the user's browser or phone can open. With save_as it downloads."""
+    params = {"Bucket": config.S3_BUCKET, "Key": key}
+    if save_as:
+        params["ResponseContentDisposition"] = f'attachment; filename="{save_as}"'
     return public_client.generate_presigned_url(
         "get_object",
-        Params={"Bucket": config.S3_BUCKET, "Key": key},
+        Params=params,
         ExpiresIn=seconds,
     )

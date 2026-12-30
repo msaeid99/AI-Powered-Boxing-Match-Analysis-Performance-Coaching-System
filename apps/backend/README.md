@@ -19,11 +19,12 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Refresh tokens, logout, profile, rate limits | Done |
 | Athletes, history over matches, comparing two matches | Done |
 | Forgot password, deleting an account | Done |
-| Ring map: who holds the centre, who is near the ropes | Done, needs a file from the AI team |
+| Ring map: who holds the centre, who is near the ropes, who pushes forward | Done, needs a file from the AI team |
+| Key moments found in the ring map, and short clips of them | Done |
 | Coach corrections, and training data made from them | Done |
 | Share links for people without an account | Done |
 | A limited database user for the worker | Done |
-| Automated tests (260), run by GitHub after every push | Done |
+| Automated tests (277), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -100,6 +101,8 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | GET | `/api/v1/matches/{id}/results/coaching-report?player_id=&lang=` | Yes | Coach report, `ar` or `en` |
 | GET | `/api/v1/matches/{id}/results/media` | Yes | Video links, valid 60 minutes |
 | GET | `/api/v1/matches/{id}/results/ring-map?every_ms=` | Yes | Where both boxers stood, seen from above |
+| GET | `/api/v1/matches/{id}/results/moments?limit=` | Yes | The clearest moments: stuck near the ropes, pushing forward |
+| POST | `/api/v1/matches/{id}/clips` | Yes | A short video of 1 to 20 seconds |
 | PUT | `/api/v1/matches/{id}/results/events/{event_id}/correction` | Coach, judge | Say if the AI was right about one punch |
 | GET, POST, DELETE | `/api/v1/matches/{id}/corrections` | Coach, judge | All corrections, add a missed punch, undo |
 | GET, POST, DELETE | `/api/v1/matches/{id}/share-links` | Yes | Links for people without an account |
@@ -218,7 +221,7 @@ The ring from above, with both boxers. One side of the ring is 1.0 long: far cor
 
 1. The user marks the four floor corners once per video, with `PUT .../ring-corners`. A corner may be outside the picture.
 2. The AI says where the boxers stand. S9 returns it as `"ring_map"` (format: `RingMap` in `contracts.py`), and finds the corners in `ctx.read_inputs()["ring_corners"]`.
-3. The backend calculates who was nearer the centre and who was near the ropes, for the match and for every round. The breaks between rounds do not count.
+3. The backend calculates who was nearer the centre, who was near the ropes and who pushed forward, for the match and for every round. The breaks between rounds do not count.
 
 Until the AI runs in the worker, load a file made by `ring_map.py`. Try it with the example, which has real positions from our test clip:
 ```
@@ -228,6 +231,14 @@ uv run python -m scripts.import_ring_map examples/ring-map.json --match MATCH_ID
 - `positions` is thinned out with `every_ms` (default 200). The numbers always use every position.
 - `null` means unknown. With `P1_seen: false` the boxer was hidden and his position was filled in.
 - `corners_changed: true` means the corners were edited after the map was made, so it should be made again.
+
+**Pressure** is the share of the time one boxer walks towards the other while the other backs up. It is our own definition (see `services/ringmap.py`), so do not compare it with the "pressure" of other products. It needs at least 3 positions per second.
+
+### Key moments and clips
+
+`GET .../results/moments` finds the clearest moments: a boxer near the ropes for 2 seconds or longer, or pushing for 1 second or longer. If two are mostly the same moment, only the clearer one is shown.
+
+Send the `clip_start_ms` and `clip_end_ms` of a moment to `POST .../clips` for a short video (at most 1280 pixels wide, MP4, small enough for WhatsApp). The first time takes a few seconds, then it is kept. The link works for 60 minutes and saves the file. Any other part of the match works too, from 1 to 20 seconds.
 
 ## Corrections and training data
 

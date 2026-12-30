@@ -2825,6 +2825,126 @@
         }
       }
     },
+    "/api/v1/matches/{match_id}/results/moments": {
+      "get": {
+        "tags": [
+          "clips"
+        ],
+        "summary": "Get Moments",
+        "description": "The clearest moments, found in the ring map: a boxer is stuck near the ropes,\nor pushes the other one back. In the order of the fight.",
+        "operationId": "get_moments_api_v1_matches__match_id__results_moments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MomentsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{match_id}/clips": {
+      "post": {
+        "tags": [
+          "clips"
+        ],
+        "summary": "Make Clip",
+        "description": "A short video to watch or save, for example of a moment (send its clip_start_ms\nand clip_end_ms). The first time takes a few seconds.",
+        "operationId": "make_clip_api_v1_matches__match_id__clips_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClipIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClipOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/v1/matches/{match_id}/share-links": {
       "post": {
         "tags": [
@@ -3253,6 +3373,59 @@
           "created_at"
         ],
         "title": "AthleteOut"
+      },
+      "ClipIn": {
+        "properties": {
+          "start_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "End Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "ClipIn"
+      },
+      "ClipOut": {
+        "properties": {
+          "start_ms": {
+            "type": "integer",
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "title": "End Ms"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Works for 60 minutes. Opening it saves the file"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_ms",
+          "end_ms",
+          "url",
+          "expires_at"
+        ],
+        "title": "ClipOut"
       },
       "CoachItem": {
         "properties": {
@@ -5352,6 +5525,92 @@
           "time_ms": 40200
         }
       },
+      "MomentOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "near_ropes",
+              "pressure"
+            ],
+            "title": "Kind",
+            "description": "near_ropes: this boxer is stuck there. pressure: he pushes the other one back"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2"
+            ],
+            "title": "Player Id"
+          },
+          "round_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Number"
+          },
+          "start_ms": {
+            "type": "integer",
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "type": "integer",
+            "title": "End Ms"
+          },
+          "clip_start_ms": {
+            "type": "integer",
+            "title": "Clip Start Ms",
+            "description": "A little earlier, for POST /clips"
+          },
+          "clip_end_ms": {
+            "type": "integer",
+            "title": "Clip End Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "player_id",
+          "round_number",
+          "start_ms",
+          "end_ms",
+          "clip_start_ms",
+          "clip_end_ms"
+        ],
+        "title": "MomentOut"
+      },
+      "MomentsOut": {
+        "properties": {
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder"
+          },
+          "corners_changed": {
+            "type": "boolean",
+            "title": "Corners Changed"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MomentOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_placeholder",
+          "corners_changed",
+          "items"
+        ],
+        "title": "MomentsOut"
+      },
       "OfficialScoreIn": {
         "properties": {
           "score_p1": {
@@ -6148,13 +6407,18 @@
           },
           "near_ropes": {
             "$ref": "#/components/schemas/RingShares"
+          },
+          "pressure": {
+            "$ref": "#/components/schemas/RingShares",
+            "description": "Share of the time he walks forward and the other one backs up"
           }
         },
         "type": "object",
         "required": [
           "coverage",
           "nearer_centre",
-          "near_ropes"
+          "near_ropes",
+          "pressure"
         ],
         "title": "RingNumbers"
       },

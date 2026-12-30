@@ -28,7 +28,7 @@ Keep a screen recording of a good run, in case something fails in the room.
 
 Two extra things that people remember:
 
-- **The ring map is real.** Load it with `uv run python -m scripts.import_ring_map examples/ring-map.json --match MATCH_ID`, then open `/results/ring-map`. These are real positions from a real match clip. The example fits our test clip only.
+- **The ring map is real.** Load it with `uv run python -m scripts.import_ring_map examples/ring-map.json --match MATCH_ID`, then open `/results/ring-map`. These are real positions from a real match clip. `/results/moments` then lists the key moments, and `POST /clips` cuts a video of one. The example fits our test clip only.
 - **The coach teaches the AI.** Correct one punch in `/docs`. The AI result stays, and the correction can become training data if the user allows it.
 
 ## Say this clearly

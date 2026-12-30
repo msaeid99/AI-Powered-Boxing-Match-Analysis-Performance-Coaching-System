@@ -39,6 +39,8 @@ RESET_REQUESTS_PER_EMAIL = 2  # for one email, from any address
 RESET_CONFIRMS_PER_MINUTE = 10  # from one address
 SHARED_VIEWS_PER_MINUTE = 60  # opening share links, from one address
 
+CLIPS_PER_MINUTE = 20  # for one user
+
 RESET_MINUTES = 30  # how long a "forgot password" link works
 RESET_EMAILS_PER_HOUR = 5  # for one account, so nobody can flood a mailbox
 
