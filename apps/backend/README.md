@@ -24,7 +24,7 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Coach corrections, and training data made from them | Done |
 | Share links for people without an account | Done |
 | A limited database user for the worker | Done |
-| Automated tests (277), run by GitHub after every push | Done |
+| Automated tests (291), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -68,7 +68,7 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | --- | --- | --- | --- |
 | GET | `/health` | No | Is the server alive? |
 | GET | `/ready` | No | Can the server reach its database, queue and storage? (503 with the names if not) |
-| POST | `/api/v1/auth/register` | No | Create an account (coach or athlete) |
+| POST | `/api/v1/auth/register` | No | Create an account (coach or athlete), with the profile if the app asks for it |
 | POST | `/api/v1/auth/login` | No | A 15-minute access token and a 14-day refresh token |
 | POST | `/api/v1/auth/refresh` | No | New tokens for a refresh token |
 | POST | `/api/v1/auth/logout` | No | End this login |
@@ -76,7 +76,7 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | POST | `/api/v1/auth/password-reset/confirm` | No | Set a new password with the token from the email |
 | POST | `/api/v1/users/me/delete` | Yes | Delete the account and everything in it, forever |
 | GET | `/api/v1/users/me` | Yes | The logged-in user |
-| PATCH | `/api/v1/users/me` | Yes | Change `display_name`, `allow_training` or the password |
+| PATCH | `/api/v1/users/me` | Yes | Change the profile, `allow_training` or the password |
 | POST | `/api/v1/matches` | Yes | Create a match with its two boxers |
 | GET | `/api/v1/matches?limit=&cursor=` | Yes | Your matches, newest first, in pages |
 | GET | `/api/v1/matches/{id}` | Yes | One match, or 404 if it is not yours |
@@ -123,6 +123,15 @@ P1 is always the red corner and P2 is always blue.
 **Errors:** every error is JSON with `status`, `detail` and a `code` such as `match_not_found`. Apps should check `code`, not the text. `503 service_unavailable` means the database or storage is down for a moment: try again later.
 
 In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, without the word "Bearer").
+
+## Profile
+
+`display_name`, `birth_date`, `gender` (`female`, `male`), `nationality`, `gym` and `favorite_boxer`. All are optional for the API, so older accounts and apps keep working. The web app asks for them when an account is created.
+
+- The API saves the date of birth, not the age, because an age is wrong after the next birthday. The app shows the age.
+- `nationality` is a country code such as `EG` (the list is in `countries.py`). The app shows the name in the language of the user.
+- Send `""` to clear `gym` or `favorite_boxer`.
+- Only the user himself sees these. They are never in share links or training data.
 
 ## Staying logged in
 
@@ -379,6 +388,7 @@ A new table is closed to the worker. If the worker needs it, add it to `RIGHTS` 
 | `schemas.py` | Shape of the data going in and out |
 | `deps.py` | Database session and logged-in user |
 | `errors.py` | The error format |
+| `countries.py` | The countries for the nationality |
 | `contracts.py` | The format of the results, shared with the AI teams |
 | `config.py` | Reads and checks all settings (`.env`) |
 | `models.py` | Database tables |

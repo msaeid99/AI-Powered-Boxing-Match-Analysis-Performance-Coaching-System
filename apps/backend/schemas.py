@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     EmailStr,
@@ -15,6 +16,7 @@ from pydantic import (
 )
 
 import contracts
+from countries import COUNTRIES
 
 PlayerId = Literal["P1", "P2"]
 RulesetId = Literal["iba_tcr_2026_04_15", "world_boxing_cr"]
@@ -40,17 +42,54 @@ class Output(BaseModel):
 # ---------- Users ----------
 
 
+def _real_birth_date(value: date) -> date:
+    today = date.today()
+    age = (
+        today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+    )
+    if not 5 <= age <= 110:
+        raise ValueError("this is not a possible date of birth")
+    return value
+
+
+def _known_country(value: str) -> str:
+    if value not in COUNTRIES:
+        raise ValueError("unknown country code")
+    return value
+
+
+BirthDate = Annotated[date, AfterValidator(_real_birth_date)]
+Nationality = Annotated[
+    str,
+    AfterValidator(_known_country),
+    Field(description="Two letters, ISO 3166: EG", examples=["EG"]),
+]
+Gender = Literal["female", "male"]
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)
     role: Literal["coach", "judge", "athlete"]
     display_name: DisplayName | None = None
+    birth_date: BirthDate | None = None
+    gender: Gender | None = None
+    nationality: Nationality | None = None
+    gym: DisplayName | None = None
+    favorite_boxer: DisplayName | None = None
 
 
 class UserChange(Input):
     """Send only what should change."""
 
     display_name: DisplayName | None = None
+    birth_date: BirthDate | None = None
+    gender: Gender | None = None
+    nationality: Nationality | None = None
+    gym: str | None = Field(default=None, max_length=100, description='"" clears it')
+    favorite_boxer: str | None = Field(
+        default=None, max_length=100, description='"" clears it'
+    )
     current_password: str | None = Field(default=None, max_length=128)
     new_password: str | None = Field(default=None, min_length=10, max_length=128)
     allow_training: bool | None = Field(
@@ -63,6 +102,11 @@ class UserOut(Output):
     email: EmailStr
     display_name: str | None
     role: str
+    birth_date: date | None
+    gender: Gender | None
+    nationality: str | None
+    gym: str | None
+    favorite_boxer: str | None
     allow_training: bool
     created_at: datetime
 

@@ -27,12 +27,21 @@ def _now() -> datetime:
 
 class UserRow(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("gender IN ('female', 'male')", name="ck_users_gender"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str]
     role: Mapped[str] = mapped_column(String(10))
     display_name: Mapped[str | None] = mapped_column(String(100))
+    # The date, not the age, because an age is wrong after the next birthday.
+    birth_date: Mapped[date | None]
+    gender: Mapped[str | None] = mapped_column(String(6))
+    nationality: Mapped[str | None] = mapped_column(String(2))  # ISO code: EG
+    gym: Mapped[str | None] = mapped_column(String(100))
+    favorite_boxer: Mapped[str | None] = mapped_column(String(100))
     # May this user's corrections be used to train the AI? Only if he said yes.
     allow_training: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
