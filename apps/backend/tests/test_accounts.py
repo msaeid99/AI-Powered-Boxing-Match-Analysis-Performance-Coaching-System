@@ -237,7 +237,20 @@ def fill(client, headers, video, queue):
         r = client.request(method, match + path, json=body, headers=headers)
         assert r.status_code in (200, 201), r.text
     queue.work()
-    client.post(f"{API}/athletes", json={"display_name": "Ali"}, headers=headers)
+    for path, body in [
+        ("/athletes", {"display_name": "Ali"}),
+        ("/payments", {"plan": "coach", "method": "card"}),
+        (
+            "/contact",
+            {
+                "topic": "question",
+                "name": "Ali",
+                "email": "a@example.com",
+                "message": "How do I start?",
+            },
+        ),
+    ]:
+        assert client.post(API + path, json=body, headers=headers).is_success
     with client.new_session() as db:
         match_id = uuid.UUID(video[0])
         db.add(models.RingMapRow(match_id=match_id, model_version="v", positions=[]))
@@ -261,7 +274,9 @@ def test_everything_is_deleted(
     assert all(counts(client).values()), "a new table is missing in this test"
     assert delete_me(client, owner).status_code == 204
     assert not any(counts(client).values())
-    assert deleted_folders == [f"matches/{video[0]}/"]
+    videos, picture = deleted_folders
+    assert videos == f"matches/{video[0]}/"
+    assert picture.startswith("users/")
     assert canceled == [("unfinished", "u1")]
     assert client.get(f"{API}/users/me", headers=owner).status_code == 401
     assert login(client, email="first@example.com").status_code == 401
@@ -281,7 +296,9 @@ def test_other_users_keep_everything(client, owner, video, queue, deleted_folder
 def test_videos_of_deleted_matches_go_too(client, owner, video, deleted_folders):
     client.delete(f"{API}/matches/{video[0]}", headers=owner)
     delete_me(client, owner)
-    assert deleted_folders == [f"matches/{video[0]}/"]
+    videos, picture = deleted_folders
+    assert videos == f"matches/{video[0]}/"
+    assert picture.startswith("users/")
 
 
 def test_wrong_password(client, owner, deleted_folders):

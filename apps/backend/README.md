@@ -23,8 +23,10 @@ Backend API for the AI-Powered Boxing Match Analysis System. It handles user acc
 | Key moments found in the ring map, and short clips of them | Done |
 | Coach corrections, and training data made from them | Done |
 | Share links for people without an account | Done |
+| Questions and complaints, agreeing to the terms | Done |
+| Payments | **Test mode only**, no real money |
 | A limited database user for the worker | Done |
-| Automated tests (291), run by GitHub after every push | Done |
+| Automated tests (333), run by GitHub after every push | Done |
 | Real AI stages | Planned |
 
 ## Tech
@@ -106,6 +108,11 @@ Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL (Docker), uv, Py
 | PUT | `/api/v1/matches/{id}/results/events/{event_id}/correction` | Coach, judge | Say if the AI was right about one punch |
 | GET, POST, DELETE | `/api/v1/matches/{id}/corrections` | Coach, judge | All corrections, add a missed punch, undo |
 | GET, POST, DELETE | `/api/v1/matches/{id}/share-links` | Yes | Links for people without an account |
+| PUT, GET, DELETE | `/api/v1/users/me/picture` | Yes | Your profile picture |
+| POST | `/api/v1/contact` | No | A question or complaint |
+| GET | `/api/v1/plans` | No | The plans and their prices |
+| GET, POST | `/api/v1/payments` | Yes | Your payments, start a payment |
+| POST | `/api/v1/payments/{id}/test-result` | Yes | Ends a test payment |
 | GET | `/api/v1/shared` | Link | What a visitor sees (`X-Share-Token` header) |
 | GET, POST | `/api/v1/athletes` | Yes | Your list of boxers |
 | PATCH, DELETE | `/api/v1/athletes/{id}` | Yes | Rename or remove a boxer. His matches stay |
@@ -132,6 +139,31 @@ In `/docs`, click **Authorize** and paste the token (starting with `eyJ`, withou
 - `nationality` is a country code such as `EG` (the list is in `countries.py`). The app shows the name in the language of the user.
 - Send `""` to clear `gym` or `favorite_boxer`.
 - Only the user himself sees these. They are never in share links or training data.
+
+Users must be 15 or older, because Egyptian law asks for the permission of a parent for younger people. A coach can still add younger boxers to his list.
+
+**Terms:** send `terms_version` when the user ticked the box. The API saves the version and the time. After changing the terms, change `TermsVersion` in `schemas.py`, and the website asks everybody again.
+
+## Profile picture
+
+`PUT /users/me/picture` takes the file itself as the body (JPEG, PNG or WebP, up to 10 MB), not JSON. The server cuts it to a square of 512 pixels and saves it as a new JPEG, without the hidden information of the phone, such as the place where it was taken. `picture_at` in `/users/me` says whether there is a picture, and changes with every new one. Only the user can see it.
+
+## Questions and complaints
+
+`POST /contact` works without an account. Every message is saved in the database and sent to `SUPPORT_EMAIL` (in `.env`), and answering that email answers the sender. See the newest messages with:
+```
+uv run python -m scripts.messages
+```
+
+## Payments
+
+Only a test for now: **no real money moves, and a paid plan does not unlock anything yet.**
+
+1. `GET /plans` has the prices. The server decides the price, never the app.
+2. `POST /payments` with the plan and `card`, `wallet` or `kiosk` starts a payment.
+3. `POST /payments/{id}/test-result` plays the part of the payment company.
+
+`PAYMENTS=off` in `.env` closes it. For real money, a company such as Paymob is needed: it asks for the card number on its own page, and tells the backend the result with a signed message. **Card numbers must never be sent to this API.** The code for it belongs in `services/payments.py`.
 
 ## Staying logged in
 

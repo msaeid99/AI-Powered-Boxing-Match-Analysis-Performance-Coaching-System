@@ -11,6 +11,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     false,
     func,
@@ -42,11 +43,64 @@ class UserRow(Base):
     nationality: Mapped[str | None] = mapped_column(String(2))  # ISO code: EG
     gym: Mapped[str | None] = mapped_column(String(100))
     favorite_boxer: Mapped[str | None] = mapped_column(String(100))
+    # When he chose his picture. Empty: no picture. The file is in the storage.
+    picture_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Which version of the terms he agreed to, and when.
+    terms_version: Mapped[str | None] = mapped_column(String(10))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # May this user's corrections be used to train the AI? Only if he said yes.
     allow_training: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ContactMessageRow(Base):
+    """A question or complaint from the website. No account is needed for it."""
+
+    __tablename__ = "contact_messages"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Empty when the sender was not logged in.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "users.id", name="fk_contact_messages_user_id_users", ondelete="CASCADE"
+        ),
+        index=True,
+    )
+    topic: Mapped[str] = mapped_column(String(12))
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(255))
+    message: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, index=True
+    )
+
+
+class PaymentRow(Base):
+    """One payment for a plan. Card numbers never come to this server: the payment
+    company asks for them on its own page."""
+
+    __tablename__ = "payments"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'paid', 'canceled')", name="ck_payments_status"
+        ),
+        CheckConstraint("amount_egp > 0", name="ck_payments_amount"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", name="fk_payments_user_id_users", ondelete="CASCADE"),
+        index=True,
+    )
+    plan: Mapped[str] = mapped_column(String(10))
+    method: Mapped[str] = mapped_column(String(10))
+    amount_egp: Mapped[int]
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    is_test: Mapped[bool]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PasswordResetRow(Base):

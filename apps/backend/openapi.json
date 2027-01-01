@@ -3151,6 +3151,353 @@
           }
         }
       }
+    },
+    "/api/v1/contact": {
+      "post": {
+        "tags": [
+          "contact"
+        ],
+        "summary": "Send Message",
+        "description": "Saved in the database, and sent to SUPPORT_EMAIL.",
+        "operationId": "send_message_api_v1_contact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "List Plans",
+        "description": "Prices in Egyptian pounds. No account needed.",
+        "operationId": "list_plans_api_v1_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlansOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "My Payments",
+        "description": "Your finished payments, newest first.",
+        "operationId": "my_payments_api_v1_payments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentOut"
+                  },
+                  "type": "array",
+                  "title": "Response My Payments Api V1 Payments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Start Payment",
+        "description": "Never send card numbers here. An earlier unfinished payment is canceled.",
+        "operationId": "start_payment_api_v1_payments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}/test-result": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Finish Test Payment",
+        "description": "Plays the part of the payment company. Works only for test payments.",
+        "operationId": "finish_test_payment_api_v1_payments__payment_id__test_result_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestResultIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/picture": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "My Picture",
+        "description": "512 x 512 pixels.",
+        "operationId": "my_picture_api_v1_users_me_picture_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Save Picture",
+        "description": "The body is the file itself, not JSON. It is cut to a square.",
+        "operationId": "save_picture_api_v1_users_me_picture_put",
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Remove Picture",
+        "operationId": "remove_picture_api_v1_users_me_picture_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3779,6 +4126,46 @@
           "diff"
         ],
         "title": "Comparison"
+      },
+      "ContactIn": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "question",
+              "complaint",
+              "payment",
+              "idea"
+            ],
+            "title": "Topic"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 10,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topic",
+          "name",
+          "email",
+          "message"
+        ],
+        "title": "ContactIn"
       },
       "CornerPoint": {
         "properties": {
@@ -6040,6 +6427,184 @@
         ],
         "title": "PartsToSign"
       },
+      "PaymentIn": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "coach",
+              "club",
+              "event"
+            ],
+            "title": "Plan"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet",
+              "kiosk"
+            ],
+            "title": "Method"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "method"
+        ],
+        "title": "PaymentIn"
+      },
+      "PaymentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "coach",
+              "club",
+              "event"
+            ],
+            "title": "Plan"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "card",
+              "wallet",
+              "kiosk"
+            ],
+            "title": "Method"
+          },
+          "amount_egp": {
+            "type": "integer",
+            "title": "Amount Egp"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "is_test": {
+            "type": "boolean",
+            "title": "Is Test"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plan",
+          "method",
+          "amount_egp",
+          "status",
+          "is_test",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "PaymentOut"
+      },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "coach",
+              "club",
+              "event"
+            ],
+            "title": "Id"
+          },
+          "price_egp": {
+            "type": "integer",
+            "title": "Price Egp"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "month",
+              "match"
+            ],
+            "title": "Period"
+          },
+          "matches": {
+            "type": "integer",
+            "title": "Matches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "price_egp",
+          "period",
+          "matches"
+        ],
+        "title": "PlanOut"
+      },
+      "PlansOut": {
+        "properties": {
+          "payments": {
+            "type": "string",
+            "enum": [
+              "test",
+              "off"
+            ],
+            "title": "Payments",
+            "description": "\"test\": no real money. \"off\": nobody can pay"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "methods": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "card",
+                "wallet",
+                "kiosk"
+              ]
+            },
+            "type": "array",
+            "title": "Methods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payments",
+          "plans",
+          "methods"
+        ],
+        "title": "PlansOut"
+      },
       "PlayerMetrics": {
         "properties": {
           "player_id": {
@@ -7286,6 +7851,21 @@
         ],
         "title": "SummaryOut"
       },
+      "TestResultIn": {
+        "properties": {
+          "paid": {
+            "type": "boolean",
+            "title": "Paid",
+            "description": "false: the user stopped the payment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "paid"
+        ],
+        "title": "TestResultIn"
+      },
       "TokenOut": {
         "properties": {
           "access_token": {
@@ -7611,6 +8191,19 @@
             ],
             "title": "New Password"
           },
+          "terms_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "2027-01-02"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Version",
+            "description": "Send it when the user agreed to the terms"
+          },
           "allow_training": {
             "anyOf": [
               {
@@ -7731,6 +8324,19 @@
               }
             ],
             "title": "Favorite Boxer"
+          },
+          "terms_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "2027-01-02"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Version",
+            "description": "Send it when the user agreed to the terms"
           }
         },
         "type": "object",
@@ -7828,6 +8434,42 @@
             ],
             "title": "Favorite Boxer"
           },
+          "picture_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture At",
+            "description": "When the picture was chosen. null: no picture"
+          },
+          "terms_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Version"
+          },
+          "terms_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Accepted At"
+          },
           "allow_training": {
             "type": "boolean",
             "title": "Allow Training"
@@ -7849,6 +8491,9 @@
           "nationality",
           "gym",
           "favorite_boxer",
+          "picture_at",
+          "terms_version",
+          "terms_accepted_at",
           "allow_training",
           "created_at"
         ],
