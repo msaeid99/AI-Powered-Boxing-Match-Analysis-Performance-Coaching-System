@@ -41,6 +41,11 @@ SHARED_VIEWS_PER_MINUTE = 60  # opening share links, from one address
 
 CLIPS_PER_MINUTE = 20  # for one user
 
+CONTACT_PER_MINUTE = 3  # messages to us, from one address
+
+PICTURES_PER_MINUTE = 10  # new profile pictures of one user
+MAX_PICTURE_SIZE = 10 * 1024 * 1024
+
 RESET_MINUTES = 30  # how long a "forgot password" link works
 RESET_EMAILS_PER_HOUR = 5  # for one account, so nobody can flood a mailbox
 
@@ -64,6 +69,15 @@ SMTP_PORT = int(os.environ.get("SMTP_PORT") or "587")
 SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 MAIL_FROM = os.environ.get("MAIL_FROM") or "Boxing Analysis <no-reply@localhost>"
+
+# Where questions and complaints go. They are always saved in the database too.
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "").strip()
+
+# "test": the whole payment can be tried, but no money moves. "off": closed.
+# A real payment company (such as Paymob) becomes a third choice later.
+PAYMENTS = os.environ.get("PAYMENTS", "test").strip().lower()
+if PAYMENTS not in ("test", "off"):
+    raise RuntimeError("PAYMENTS must be test or off")
 
 VALKEY_URL = _required("VALKEY_URL")
 

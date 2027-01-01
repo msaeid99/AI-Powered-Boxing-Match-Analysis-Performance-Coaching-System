@@ -12,7 +12,7 @@ from models import PasswordResetRow, UserRow
 from security import hash_password, hash_token, new_token
 from services import ratelimit, users
 
-SUBJECT = "Reset your password | تغيير كلمة السر"
+SUBJECT = "Reset your password | تغيير كلمة المرور"
 TEXT = """Somebody asked to change the password of your Boxing Analysis account.
 Open this link within {minutes} minutes to choose a new one:
 
@@ -20,8 +20,8 @@ Open this link within {minutes} minutes to choose a new one:
 
 If this was not you, ignore this email. Your password stays the same.
 
-طلب حد يغير كلمة السر بتاعة حسابك. افتح اللينك اللي فوق خلال {minutes} دقيقة.
-لو مش إنت، تجاهل الرسالة وكلمة السر هتفضل زي ما هي.
+طُلب تغيير كلمة المرور الخاصة بحسابك. افتح الرابط أعلاه خلال {minutes} دقيقة.
+إذا لم تطلب ذلك، فتجاهل هذه الرسالة وستبقى كلمة المرور كما هي.
 """
 
 

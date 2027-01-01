@@ -9,10 +9,13 @@ from routers import (
     athletes,
     auth,
     clips,
+    contact,
     corrections,
     health,
     jobs,
     matches,
+    payments,
+    pictures,
     results,
     scoring,
     sharing,
@@ -43,5 +46,8 @@ for router in (
     corrections.router,
     clips.router,
     sharing.router,
+    contact.router,
+    payments.router,
+    pictures.router,
 ):
     app.include_router(router, prefix="/api/v1", responses={422: {"model": Problem}})

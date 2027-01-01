@@ -42,13 +42,20 @@ class Output(BaseModel):
 # ---------- Users ----------
 
 
+# Younger people need the permission of a parent (Egyptian law 151 of 2020 and its
+# regulations of 2025), which this system cannot ask for.
+MINIMUM_AGE = 15
+# The date of the newest terms. After a change, users are asked to agree again.
+TermsVersion = Literal["2027-01-02"]
+
+
 def _real_birth_date(value: date) -> date:
     today = date.today()
     age = (
         today.year - value.year - ((today.month, today.day) < (value.month, value.day))
     )
-    if not 5 <= age <= 110:
-        raise ValueError("this is not a possible date of birth")
+    if not MINIMUM_AGE <= age <= 110:
+        raise ValueError("too young, or not a possible date of birth")
     return value
 
 
@@ -77,6 +84,9 @@ class UserCreate(BaseModel):
     nationality: Nationality | None = None
     gym: DisplayName | None = None
     favorite_boxer: DisplayName | None = None
+    terms_version: TermsVersion | None = Field(
+        default=None, description="Send it when the user agreed to the terms"
+    )
 
 
 class UserChange(Input):
@@ -92,6 +102,9 @@ class UserChange(Input):
     )
     current_password: str | None = Field(default=None, max_length=128)
     new_password: str | None = Field(default=None, min_length=10, max_length=128)
+    terms_version: TermsVersion | None = Field(
+        default=None, description="Send it when the user agreed to the terms"
+    )
     allow_training: bool | None = Field(
         default=None, description="May this user's corrections train the AI?"
     )
@@ -107,6 +120,11 @@ class UserOut(Output):
     nationality: str | None
     gym: str | None
     favorite_boxer: str | None
+    picture_at: datetime | None = Field(
+        description="When the picture was chosen. null: no picture"
+    )
+    terms_version: str | None
+    terms_accepted_at: datetime | None
     allow_training: bool
     created_at: datetime
 
@@ -141,6 +159,57 @@ class TokenOut(BaseModel):
     )
     token_type: str = "bearer"
     expires_in: int = Field(description="Seconds until the token expires")
+
+
+# ---------- Questions and complaints ----------
+
+
+class ContactIn(Input):
+    topic: Literal["question", "complaint", "payment", "idea"]
+    name: DisplayName
+    email: EmailStr
+    message: str = Field(min_length=10, max_length=5000)
+
+
+# ---------- Payments ----------
+
+PlanId = Literal["coach", "club", "event"]
+PaymentMethod = Literal["card", "wallet", "kiosk"]
+
+
+class PlanOut(BaseModel):
+    id: PlanId
+    price_egp: int
+    period: Literal["month", "match"]
+    matches: int
+
+
+class PlansOut(BaseModel):
+    payments: Literal["test", "off"] = Field(
+        description='"test": no real money. "off": nobody can pay'
+    )
+    plans: list[PlanOut]
+    methods: list[PaymentMethod]
+
+
+class PaymentIn(Input):
+    plan: PlanId
+    method: PaymentMethod
+
+
+class PaymentOut(Output):
+    id: UUID
+    plan: PlanId
+    method: PaymentMethod
+    amount_egp: int
+    status: Literal["pending", "paid", "canceled"]
+    is_test: bool
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class TestResultIn(Input):
+    paid: bool = Field(description="false: the user stopped the payment")
 
 
 # ---------- Athletes ----------

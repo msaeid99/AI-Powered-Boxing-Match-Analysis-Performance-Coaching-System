@@ -63,6 +63,7 @@ def test_clear_the_texts(client, headers):
     [
         {"birth_date": str(date.today() + timedelta(days=1))},
         {"birth_date": str(date.today() - timedelta(days=365))},
+        {"birth_date": str(date.today() - timedelta(days=14 * 365))},
         {"birth_date": "1850-01-01"},
         {"birth_date": "2001-02-29"},
         {"gender": "x"},

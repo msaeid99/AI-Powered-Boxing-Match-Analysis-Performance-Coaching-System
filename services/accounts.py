@@ -36,6 +36,8 @@ def delete_account(db: Session, user: UserRow, password: str) -> None:
     for match_id in matches:
         storage.delete_folder(f"matches/{match_id}/")
 
+    storage.delete_folder(f"users/{user_id}/")  # his picture
+
     # The database removes the rest of each match by itself (videos, jobs, results,
     # scores, corrections, share links). A worker that is busy with one stops.
     db.execute(delete(MatchRow).where(MatchRow.owner_user_id == user_id))

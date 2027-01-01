@@ -48,6 +48,8 @@ def register(db: Session, data: UserCreate, address: str) -> UserRow:
         password_hash=hash_password(data.password),
         role=data.role,
         **data.model_dump(include={"display_name", *ABOUT}),
+        terms_version=data.terms_version,
+        terms_accepted_at=_now() if data.terms_version else None,
     )
     db.add(row)
     try:
@@ -165,6 +167,8 @@ def change(db: Session, user: UserRow, data: UserChange) -> UserRow:
         value = getattr(data, name)
         if value is not None:
             setattr(user, name, value or None)  # "" clears a text
+    if data.terms_version and data.terms_version != user.terms_version:
+        user.terms_version, user.terms_accepted_at = data.terms_version, _now()
     if data.allow_training is not None:
         user.allow_training = data.allow_training
     db.commit()

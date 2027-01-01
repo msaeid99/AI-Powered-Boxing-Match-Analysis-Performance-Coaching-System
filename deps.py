@@ -15,6 +15,7 @@ from security import decode_access_token
 from services import ratelimit
 
 bearer = HTTPBearer()
+maybe_bearer = HTTPBearer(auto_error=False)
 
 
 def get_db():
@@ -39,3 +40,10 @@ def get_current_user(
     if user is None:
         raise AppError(401, "invalid_token", "Invalid or expired token")
     return user
+
+
+def get_user_if_logged_in(
+    creds: HTTPAuthorizationCredentials | None = Depends(maybe_bearer),
+    db: Session = Depends(get_db),
+) -> UserRow | None:
+    return get_current_user(creds, db) if creds else None
