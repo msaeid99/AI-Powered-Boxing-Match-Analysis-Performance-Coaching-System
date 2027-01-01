@@ -22,6 +22,9 @@ from security import (
 )
 from services import ratelimit
 
+# What a user tells about himself. All of it is optional for the API.
+ABOUT = ("birth_date", "gender", "nationality", "gym", "favorite_boxer")
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -44,7 +47,7 @@ def register(db: Session, data: UserCreate, address: str) -> UserRow:
         email=data.email.lower(),
         password_hash=hash_password(data.password),
         role=data.role,
-        display_name=data.display_name,
+        **data.model_dump(include={"display_name", *ABOUT}),
     )
     db.add(row)
     try:
@@ -158,6 +161,10 @@ def change(db: Session, user: UserRow, data: UserChange) -> UserRow:
         end_all_logins(db, user)
     if data.display_name:
         user.display_name = data.display_name
+    for name in ABOUT:
+        value = getattr(data, name)
+        if value is not None:
+            setattr(user, name, value or None)  # "" clears a text
     if data.allow_training is not None:
         user.allow_training = data.allow_training
     db.commit()
